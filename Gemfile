@@ -22,7 +22,7 @@ group :preload do
   gem 'audited'
   gem 'soft_deletion'
   gem 'doorkeeper', '~>5.6.0'
-  gem 'mail', '~> 2.7.0' # TODO: upgrade breaks `rails c`
+  gem 'mail', '~> 2.9.1'
 end
 
 gem 'dogstatsd-ruby'
