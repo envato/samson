@@ -148,6 +148,13 @@ describe "cleanliness" do
     Dir["plugins/*"].size.must_equal Dir["plugins/*/*"].grep(/\/README\.md\z/).size
   end
 
+  it "lists every plugin in the Gemfile" do
+    gemfile = File.read('Gemfile')
+    Dir['plugins/*'].each do |plugin|
+      assert gemfile.include?("gemspec path: '#{plugin}'"), "Gemfile must include gemspec path: '#{plugin}'"
+    end
+  end
+
   it "links every plugin in docs" do
     readme_path = 'docs/plugins.md'
     readme = File.read(readme_path)
