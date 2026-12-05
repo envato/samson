@@ -21,7 +21,7 @@ group :preload do
   gem 'pagy'
   gem 'audited'
   gem 'soft_deletion'
-  gem 'doorkeeper', '~>5.6.0'
+  gem 'doorkeeper', '~>5.9.1'
   gem 'mail', '~> 2.9.1'
 end
 
