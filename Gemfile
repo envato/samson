@@ -26,7 +26,7 @@ group :preload do
 end
 
 gem 'dogstatsd-ruby'
-gem 'puma', '~>5.6.7'
+gem 'puma', '~>7.2.1'
 gem 'attr_encrypted'
 gem 'sawyer'
 gem 'dalli'
