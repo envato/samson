@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'samson/error_notifier'
+
 if !Rails.env.test? && !ENV['PRECOMPILE'] && ENV['DOCKER_FEATURE']
   # app classes cannot be autoloaded while initializers run
   Rails.application.config.after_initialize { DockerRegistry.check_config! }

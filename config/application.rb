@@ -69,6 +69,9 @@ module Samson
     # the new default of `false` lets records save while their required parent no longer exists.
     config.active_record.belongs_to_required_validates_foreign_key = true
 
+    # the new default of `true` turns the filters into a Regexp, which Rollbar ignores when scrubbing parameters.
+    config.precompile_filter_parameters = false
+
     # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
     config.force_ssl = (ENV["FORCE_SSL"] == "1")
     config.ssl_options = {redirect: {exclude: ->(request) { request.path.match?(/^\/ping(\/|$)/) }}}

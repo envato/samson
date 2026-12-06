@@ -29,4 +29,17 @@ describe SamsonRollbar do
       end
     end
   end
+
+  describe 'parameter scrubbing' do
+    it "masks the app's filtered parameters in error reports" do
+      scrubbed = Rollbar::Scrubbers::Params.call(
+        params: {"vault_server" => {"token" => "vault-token"}, "value" => "env-value", "name" => "kept"},
+        config: Rollbar.configuration.scrub_fields,
+        extra_fields: Rails.application.env_config.fetch("action_dispatch.parameter_filter")
+      )
+      scrubbed.dig("vault_server", "token").wont_equal "vault-token"
+      scrubbed.fetch("value").wont_equal "env-value"
+      scrubbed.fetch("name").must_equal "kept"
+    end
+  end
 end
