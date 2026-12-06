@@ -28,16 +28,16 @@ require 'mocha/minitest'
 ActiveSupport.on_load(:active_support_test_case) { extend Minitest::Spec::DSL }
 
 # Use ActiveSupport::TestCase for everything that was not matched before
-MiniTest::Spec::DSL::TYPES[-1] = [//, ActiveSupport::TestCase]
+Minitest::Spec::DSL::TYPES[-1] = [//, ActiveSupport::TestCase]
 
 # Use ActionController::TestCase for Controllers
-MiniTest::Spec::DSL::TYPES.unshift [/Controller$/, ActionController::TestCase]
+Minitest::Spec::DSL::TYPES.unshift [/Controller$/, ActionController::TestCase]
 
 # Use ActionDispatch::IntegrationTest for everything that is Controller or marked Integration
-MiniTest::Spec::DSL::TYPES.unshift [/Integration$/, ActionDispatch::IntegrationTest]
+Minitest::Spec::DSL::TYPES.unshift [/Integration$/, ActionDispatch::IntegrationTest]
 
 # Use ActionView::TestCase for Helpers
-MiniTest::Spec::DSL::TYPES.unshift [/Helper$/, ActionView::TestCase]
+Minitest::Spec::DSL::TYPES.unshift [/Helper$/, ActionView::TestCase]
 
 Mocha::Expectation.class_eval do
   def capture(into)

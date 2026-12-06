@@ -3,7 +3,7 @@ source 'https://rubygems.org'
 
 # gems that have rails engines are are always needed
 group :preload do
-  rails_version = '~> 7.1.0'
+  rails_version = '~> 7.2.0'
   gem 'railties', rails_version
   gem 'actioncable', rails_version
   gem 'actionmailer', rails_version
@@ -145,6 +145,5 @@ group :test do
   gem 'mocha'
   gem 'webmock'
   gem 'single_cov'
-  gem 'ar_multi_threaded_transactional_tests'
   gem 'bundler-audit', require: false
 end
