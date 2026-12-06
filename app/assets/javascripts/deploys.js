@@ -1,6 +1,6 @@
 //= require typeahead.js.js
 //= require changesets
-//= require jquery-mentions-input/jquery.elastic.source
+//= require jquery-mentions-input/jquery.elastic
 //= require jquery-mentions-input/jquery.mentionsInput
 
 $(function () {
