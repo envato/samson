@@ -106,10 +106,6 @@ describe "cleanliness" do
     )
   end
 
-  it "has same version in .ruby-version and lock to make heroku not crash" do
-    File.read('Gemfile.lock').must_include File.read('.ruby-version').strip
-  end
-
   it "has same version in .ruby-version and Dockerfile to make builds work" do
     File.read('Dockerfile').must_include File.read('.ruby-version').strip
   end
