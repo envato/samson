@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 OmniAuth.config.logger = Rails.logger
 
+# build the callback urls sent to providers from samson's own url, not from the request's Host header, which a client
+# can forge
+OmniAuth.config.full_host = URI.join(Rails.application.config.samson.uri, "/").to_s.chomp("/")
+
 Rails.application.config.middleware.use OmniAuth::Builder do
   if Rails.application.config.samson.auth.github
     require 'omniauth-github'
