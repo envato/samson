@@ -30,6 +30,10 @@ if (google_domain = ENV["GOOGLE_DOMAIN"]) && !ENV['EMAIL_DOMAIN']
   ENV["EMAIL_DOMAIN"] = google_domain.sub('@', '')
 end
 
+# Require the gems listed in Gemfile, including any gems
+# you've limited to :test, :development, or :production.
+# Bundler.require(*Rails.groups)
+
 Bundler.require(:preload)
 Bundler.require(:assets) if Rails.env.development? || ENV["PRECOMPILE"]
 
@@ -74,7 +78,10 @@ module Samson
       end
     end
 
-    config.eager_load_paths << "#{config.root}/lib"
+    # Please, add to the `ignore` list any other `lib` subdirectories that do
+    # not contain `.rb` files, or that should not be reloaded or eager loaded.
+    # Common ones are `templates`, `generators`, or `middleware`, for example.
+    config.autoload_lib(ignore: ['generators', 'tasks'])
 
     case ENV["CACHE_STORE"]
     when "memory"

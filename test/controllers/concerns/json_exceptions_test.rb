@@ -21,7 +21,7 @@ describe "JsonExceptions Integration" do
         config = Rails.application.config
         old_show = config.action_dispatch.show_exceptions
         old_local = config.consider_all_requests_local
-        config.action_dispatch.show_exceptions = true
+        config.action_dispatch.show_exceptions = :all
         config.consider_all_requests_local = false
         test.call
       ensure
