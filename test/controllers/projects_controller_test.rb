@@ -140,6 +140,15 @@ describe ProjectsController do
           assert_response :success
         end
 
+        it "renders with caching when the project and a stage are locked" do
+          Lock.create!(user: user, resource: project)
+          Lock.create!(user: user, resource: project.stages.first)
+          with_caching do
+            get :show, params: {id: project.to_param}
+          end
+          assert_response :success
+        end
+
         it "does not N+1" do
           with_caching do
             get :show, params: {id: project.to_param} # fill cache

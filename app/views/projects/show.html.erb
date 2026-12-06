@@ -30,7 +30,7 @@
           static_cache_key = [@project.permalink, deployer_for_project?]
 
           cache_key = ->(stage) do
-            lock_changed = (project_locks + Lock.for_resource(stage)).sum(&:updated_at)
+            lock_changed = (project_locks + Lock.for_resource(stage)).sum { |lock| lock.updated_at.to_r }
             [stage, lock_changed, *static_cache_key]
           end
         %>
