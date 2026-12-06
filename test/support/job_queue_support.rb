@@ -31,7 +31,6 @@ ActiveSupport::TestCase.class_eval do
     with_job_execution
     with_job_cancel_timeout 0.1
     with_project_on_remote_repo
-    around { |t| ArMultiThreadedTransactionalTests.activate &t }
   end
 
   def wait_for_jobs_to_finish
