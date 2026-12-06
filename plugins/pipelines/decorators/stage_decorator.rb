@@ -18,7 +18,7 @@ Stage.class_eval do
     end
   )
 
-  serialize :next_stage_ids, Array
+  serialize :next_stage_ids, type: Array, coder: YAML
 
   validate :valid_pipeline?, if: :next_stage_ids_changed?
 

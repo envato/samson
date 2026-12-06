@@ -3,7 +3,7 @@ class CsvExport < ActiveRecord::Base
   belongs_to :user, inverse_of: :csv_exports
 
   attribute :filters, :text, default: {}
-  serialize :filters, JSON
+  serialize :filters, coder: JSON
 
   STATUS_VALUES = ['pending', 'started', 'finished', 'downloaded', 'failed', 'deleted'].freeze
 

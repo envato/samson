@@ -23,9 +23,7 @@ elsif ENV["SERVER_MODE"]
     loop do
       read.gets # blocking wait for trap
       Rails.logger.info "Received SIGHUP ... reopening logs"
-      # Rails.logger does not know what file it opened, so we help it https://github.com/rails/rails/issues/32211
-      dev = Rails.logger.instance_variable_get(:@logdev).dev
-      Rails.logger.reopen(dev.path)
+      Rails.logger.reopen # each file logger reopens the path it was opened with
     end
   end
 end

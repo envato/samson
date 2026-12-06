@@ -22,7 +22,7 @@ describe Samson::Secrets::VaultServer do
     end
 
     it "is valid with a valid cert" do
-      server.ca_cert = File.read("#{fixture_path}/self-signed-test-cert.pem")
+      server.ca_cert = Rails.root.join("test/fixtures/self-signed-test-cert.pem").read
       assert_valid server
     end
 

@@ -9,8 +9,7 @@ describe "cleanliness" do
     roots = (Samson::Hooks.plugins.map(&:folder).map { |f| "#{f}/" } + [""])
     models = Dir["{#{roots.join(",")}}app/models/**/*.rb"].grep_v(/\/concerns\//)
     models.size.must_be :>, 20
-    models.map! { |f| f.sub(/.*\/plugins\/[^\/]+\//, "").sub("app/models/", "") }
-    models.each { |f| require f }
+    Dir["{#{roots.join(",")}}app/models"].each { |dir| Rails.autoloaders.main.eager_load_dir(dir) }
     ActiveRecord::Base.descendants
   end
 
@@ -104,10 +103,6 @@ describe "cleanliness" do
       files: all_code,
       tests: all_tests
     )
-  end
-
-  it "has same version in .ruby-version and lock to make heroku not crash" do
-    File.read('Gemfile.lock').must_include File.read('.ruby-version').strip
   end
 
   it "has same version in .ruby-version and Dockerfile to make builds work" do

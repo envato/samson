@@ -7,7 +7,7 @@ module Kubernetes
     belongs_to :kubernetes_release, class_name: 'Kubernetes::Release', inverse_of: :release_docs
     belongs_to :deploy_group, inverse_of: false
 
-    serialize :resource_template, JSON
+    serialize :resource_template, coder: JSON
 
     validates :deploy_group, presence: true
     validates :kubernetes_role, presence: true

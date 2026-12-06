@@ -1,4 +1,4 @@
-FROM ruby:3.3.8-slim
+FROM ruby:3.3.14-slim
 
 # Install dependencies
 RUN \

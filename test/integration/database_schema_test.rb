@@ -11,11 +11,12 @@ describe "database schema" do
     conn.stub_everything
     conn.define_singleton_method(:create_table) do |name, *_, &blk|
       table = ActiveRecord::ConnectionAdapters::TableDefinition.new(conn, name)
+      table.extend ActiveRecord::Migration::Compatibility::V7_0::TableDefinition
       blk.call(table)
       tables << table
     end
 
-    ActiveRecord::Schema.stub(:define, ->(*_, &blk) { conn.instance_eval(&blk) }) do
+    ActiveRecord::Schema[7.0].stub(:define, ->(*_, &blk) { conn.instance_eval(&blk) }) do
       load 'db/schema.rb'
     end
 

@@ -5,7 +5,10 @@ module Samson
     class ServerGoneAway < ActiveRecord::StatementInvalid;
     end
 
-    def execute(...)
+    private
+
+    # Every MySQL query passes through here, whether it reads or writes.
+    def raw_execute(...)
       super
     rescue ActiveRecord::StatementInvalid => e
       if e.message.include?('MySQL server has gone away')

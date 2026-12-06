@@ -3,13 +3,11 @@ source 'https://rubygems.org'
 
 # gems that have rails engines are are always needed
 group :preload do
-  rails_version = '~> 7.0.8'
+  rails_version = '~> 7.1.0'
   gem 'railties', rails_version
   gem 'actioncable', rails_version
   gem 'actionmailer', rails_version
   gem 'activerecord', rails_version
-
-  gem 'mutex_m' # An undeclared activesupport dependency. Remove once running Rails 7.1.
 
   gem 'csv'
   gem 'dotenv'

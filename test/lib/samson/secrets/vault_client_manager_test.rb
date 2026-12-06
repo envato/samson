@@ -31,7 +31,7 @@ describe Samson::Secrets::VaultClientManager do
     end
 
     it "adds certs when server has a ca_cert" do
-      Samson::Secrets::VaultServer.update_all(ca_cert: File.read("#{fixture_path}/self-signed-test-cert.pem"))
+      Samson::Secrets::VaultServer.update_all(ca_cert: Rails.root.join("test/fixtures/self-signed-test-cert.pem").read)
       assert clients.values.first.options.fetch(:ssl_cert_store)
     end
   end

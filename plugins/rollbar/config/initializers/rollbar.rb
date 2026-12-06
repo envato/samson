@@ -21,15 +21,6 @@ if token = ENV['ROLLBAR_ACCESS_TOKEN']
       config.before_process << proc do |options|
         "ignored" if Samson::Hooks.fire(:ignore_error, options[:exception].class.name).any?
       end
-
-      require 'samson/error_notifier'
-      Rollbar::UserInformer.user_information_placeholder = Samson::ErrorNotifier::USER_INFORMATION_PLACEHOLDER
-      Rollbar::UserInformer.user_information = <<~HTML
-        <br/><br/>
-        <a href="#{Rollbar.notifier.configuration.web_base}/instance/uuid?uuid={{error_uuid}}">
-          View error {{error_uuid}} on Rollbar
-        </a>
-      HTML
     end
   end
 end

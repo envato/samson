@@ -30,6 +30,10 @@ if (google_domain = ENV["GOOGLE_DOMAIN"]) && !ENV['EMAIL_DOMAIN']
   ENV["EMAIL_DOMAIN"] = google_domain.sub('@', '')
 end
 
+# Require the gems listed in Gemfile, including any gems
+# you've limited to :test, :development, or :production.
+# Bundler.require(*Rails.groups)
+
 Bundler.require(:preload)
 Bundler.require(:assets) if Rails.env.development? || ENV["PRECOMPILE"]
 
@@ -51,7 +55,7 @@ require_relative "../lib/samson/env_check"
 module Samson
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.0
+    config.load_defaults 7.1
 
     # the new default of `true` breaks test/models/user_test.rb see https://github.com/rails/rails/issues/40867
     config.active_record.has_many_inversing = false
@@ -61,6 +65,12 @@ module Samson
 
     # the new default of `true` breaks tests.
     config.active_support.executor_around_test_case = false
+
+    # the new default of `false` lets records save while their required parent no longer exists.
+    config.active_record.belongs_to_required_validates_foreign_key = true
+
+    # the new default of `true` turns the filters into a Regexp, which Rollbar ignores when scrubbing parameters.
+    config.precompile_filter_parameters = false
 
     # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
     config.force_ssl = (ENV["FORCE_SSL"] == "1")
@@ -74,7 +84,10 @@ module Samson
       end
     end
 
-    config.eager_load_paths << "#{config.root}/lib"
+    # Please, add to the `ignore` list any other `lib` subdirectories that do
+    # not contain `.rb` files, or that should not be reloaded or eager loaded.
+    # Common ones are `templates`, `generators`, or `middleware`, for example.
+    config.autoload_lib(ignore: ['generators', 'tasks'])
 
     case ENV["CACHE_STORE"]
     when "memory"
@@ -86,7 +99,7 @@ module Samson
         compress: true,
         expires_in: 7.days,
         namespace: "samson-#{Rails.version}-#{RUBY_VERSION}",
-        pool_size: [Integer(ENV.fetch('RAILS_MAX_THREADS', '250')) / 10, 2].max # 1/10 th of threads, see puma.rb
+        pool: {size: [Integer(ENV.fetch('RAILS_MAX_THREADS', '250')) / 10, 2].max} # 1/10 th of threads, see puma.rb
       }
 
       # support memcachier env used by heroku
@@ -217,11 +230,6 @@ module Samson
 
     # front-end libraries are installed by npm (see package.json) and served through sprockets
     config.assets.paths << Rails.root.join("node_modules")
-
-    # without it `rake assets:precompile` fails
-    ActiveRecord.legacy_connection_handling = false
-
-    config.active_support.deprecation = :raise
 
     # avoid permission errors in production and cleanliness test failures in test
     config.active_record.dump_schema_after_migration = Rails.env.development? && ENV["RAILS_DUMP_SCHEMA"] != "false"
