@@ -13,6 +13,16 @@ describe 'Authentication Integration' do
     response.body.must_include "{\"error\":\"You are not logged in"
   end
 
+  describe 'sign in' do
+    it "sends the provider a callback url on samson's own host, not the request's" do
+      host! "forged.example.com"
+      post "/auth/github"
+      assert_response :redirect
+      callback = Rack::Utils.parse_query(URI(response.location).query).fetch("redirect_uri")
+      callback.must_equal "http://www.test-url.com/auth/github/callback"
+    end
+  end
+
   describe 'session request' do
     before { stub_session_auth }
 
