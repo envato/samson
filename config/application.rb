@@ -218,9 +218,6 @@ module Samson
     # front-end libraries are installed by npm (see package.json) and served through sprockets
     config.assets.paths << Rails.root.join("node_modules")
 
-    # without it `rake assets:precompile` fails
-    ActiveRecord.legacy_connection_handling = false
-
     config.active_support.deprecation = :raise
 
     # avoid permission errors in production and cleanliness test failures in test

@@ -199,30 +199,6 @@ module Samson
           each(&:add_decorators)
       end
 
-      def symlink_plugin_fixtures
-        fixture_path = ActiveSupport::TestCase.fixture_path
-        links = plugins.flat_map do |plugin|
-          fixtures = Dir.glob(File.join(plugin.folder, 'test', 'fixtures', '*'))
-          fixtures.map! { |fixture| [fixture, File.join(fixture_path, File.basename(fixture))] }
-        end
-
-        # avoid errors when running in parallel
-        links.each { |from, to| File.symlink(from, to) rescue false } # rubocop:disable Style/RescueModifier
-
-        if ENV['TEST_ENV_NUMBER'].to_s == '' # only run in first parallel test
-          # rails test does not trigger after_run and rake does not work with at_exit
-          # https://github.com/rails/rails/pull/26515
-          callback = -> do
-            links.each { |(_, to)| File.delete(to) rescue false } # rubocop:disable Style/RescueModifier
-          end
-          if Minitest.respond_to?(:run_with_rails_extension) && Minitest.run_with_rails_extension
-            at_exit(&callback)
-          else
-            Minitest.after_run(&callback)
-          end
-        end
-      end
-
       def render_javascripts(view)
         render_assets view, 'javascripts', 'application.js', :javascript_include_tag
       end

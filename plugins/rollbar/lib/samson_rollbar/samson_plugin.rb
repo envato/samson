@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'rollbar'
-require 'rollbar/user_informer'
 
 module SamsonRollbar
   class SamsonPlugin < Rails::Engine
