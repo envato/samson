@@ -55,25 +55,22 @@ require_relative "../lib/samson/env_check"
 module Samson
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.2
+    config.load_defaults 8.0
 
-    # the new default of `true` breaks test/models/user_test.rb see https://github.com/rails/rails/issues/40867
+    # the Rails default of `true` breaks test/models/user_test.rb see https://github.com/rails/rails/issues/40867
     config.active_record.has_many_inversing = false
 
-    # the new default of `true` breaks redirecting to shields.io.
+    # the Rails default of `true` breaks redirecting to shields.io.
     config.action_controller.raise_on_open_redirects = false
 
-    # the new default of `true` breaks tests.
+    # the Rails default of `true` breaks tests.
     config.active_support.executor_around_test_case = false
 
-    # the new default of `false` lets records save while their required parent no longer exists.
+    # the Rails default of `false` lets records save while their required parent no longer exists.
     config.active_record.belongs_to_required_validates_foreign_key = true
 
-    # the new default of `true` turns the filters into a Regexp, which Rollbar ignores when scrubbing parameters.
+    # the Rails default of `true` turns the filters into a Regexp, which Rollbar ignores when scrubbing parameters.
     config.precompile_filter_parameters = false
-
-    # `to_time` keeps the receiver's time zone, not only its offset; Rails 8.0 deprecates every other value.
-    config.active_support.to_time_preserves_timezone = :zone
 
     # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
     config.force_ssl = (ENV["FORCE_SSL"] == "1")
