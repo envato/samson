@@ -62,6 +62,9 @@ Rails.application.configure do
   # docker ships with precompiled assets, but we want dynamic assets in development
   config.assets.prefix = "/assets_dev"
 
+  # Highlight code that triggered redirect in logs.
+  config.action_dispatch.verbose_redirect_logs = true
+
   # Raises error for missing translations.
   # config.i18n.raise_on_missing_translations = true
 
