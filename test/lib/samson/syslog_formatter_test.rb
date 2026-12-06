@@ -74,6 +74,28 @@ describe Samson::SyslogFormatter do
       ]
     end
 
+    it "can push and pop tags" do
+      logger.formatter.push_tags(["foo", ""], "bar").must_equal ["foo", "bar"]
+      logger.info("1")
+      logger.formatter.pop_tags(2).must_equal ["foo", "bar"]
+      logger.info("2")
+      clean_log.must_equal [
+        {tags: ["foo", "bar"], message: "1"},
+        {message: "2"}
+      ]
+    end
+
+    it "tags request logs through a tagged logger" do
+      # same setup as config/logging.rb
+      tagged = ActiveSupport::TaggedLogging.new(Logger.new(output))
+      tagged.formatter = Samson::SyslogFormatter.new
+      middleware = Rails::Rack::Logger.new(->(_env) { [200, {}, []] }, [->(_request) { "id:1" }])
+      Rails.stubs(:logger).returns(tagged)
+      middleware.call(Rack::MockRequest.env_for("/ping")).last.close
+      clean_log.map { |line| line[:tags] }.uniq.must_equal [["id:1"]]
+      tagged.formatter.current_tags.must_equal []
+    end
+
     it "can clear tags" do
       logger.info("1")
       logger.formatter.tagged(["foo", "bar"]) do

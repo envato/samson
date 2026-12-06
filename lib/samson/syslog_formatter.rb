@@ -21,6 +21,18 @@ module Samson
     end
 
     # called by activesupport / implementation copied from activesupport
+    def push_tags(*tags)
+      tags = tags.flatten.reject(&:blank?)
+      current_tags.concat tags
+      tags
+    end
+
+    # called by activesupport / implementation copied from activesupport
+    def pop_tags(count = 1)
+      current_tags.pop count
+    end
+
+    # called by activesupport / implementation copied from activesupport
     def clear_tags!
       current_tags.clear
     end
