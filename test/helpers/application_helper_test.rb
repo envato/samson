@@ -278,6 +278,12 @@ describe ApplicationHelper do
       link.must_include "/projects/foo/stages/staging"
     end
 
+    it "can link directly to a resource without a name" do
+      stage = stages(:test_staging)
+      stage.name = nil
+      link_to_delete(stage).must_include "Delete Stage ?"
+    end
+
     it "builds a hint when disabled" do
       link_to_delete("/foo", disabled: "Foo").must_equal(
         "<span title=\"Foo\" class=\"mouseover\">Delete</span>"
@@ -794,7 +800,7 @@ describe ApplicationHelper do
       html = render_collection_check_boxes(:project, :stages, project.stages)
       html.must_equal <<~HTML.gsub /^\s+|\n/, ""
         <div class="col-lg-4 col-lg-offset-2">
-          <input type="hidden" name="project[stages][]" value="" autocomplete=\"off\" />
+          <input type="hidden" name="project[stages][]" value="" />
           <input type="checkbox" value="0" name="project[stages][]" id="project_stages_0" /> <label for="project_stages_0">Staging</label>
           <br />
           <input type="checkbox" value="1" name="project[stages][]" id="project_stages_1" /> <label for="project_stages_1">Production</label>

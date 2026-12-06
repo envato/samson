@@ -733,7 +733,7 @@ describe Stage do
       before do
         DeployGroup.stubs(enabled?: true)
         stage # load stage
-        DeployGroupsStage.first # load column information
+        DeployGroupsStage.take # load column information
       end
 
       it "returns true if finds environment lock on stage" do

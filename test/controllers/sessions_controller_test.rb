@@ -79,6 +79,16 @@ describe SessionsController do
       end
     end
 
+    ['@attacker.example.com', '//attacker.example.com', 'https://attacker.example.com'].each do |origin|
+      describe "with the origin #{origin}" do
+        let(:env) { {'omniauth.origin' => origin} }
+
+        it 'redirects to the root path instead of another host' do
+          assert_redirected_to root_path
+        end
+      end
+    end
+
     describe 'without organization access' do
       let(:role_id) { nil }
 
