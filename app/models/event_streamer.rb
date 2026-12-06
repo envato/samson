@@ -47,7 +47,7 @@ class EventStreamer
   end
 
   def finish
-    ActiveRecord::Base.clear_active_connections!
+    ActiveRecord::Base.connection_handler.clear_active_connections!
 
     # Hackity-hack: clear out the buffer since
     # the heartbeat thread may be blocked waiting

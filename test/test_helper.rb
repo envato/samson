@@ -45,7 +45,7 @@ Mocha::Expectation.class_eval do
   end
 end
 
-ActiveRecord::Migration.check_pending!
+ActiveRecord::Migration.check_all_pending!
 
 ActiveRecord::Base.logger.level = 1
 WebMock.disable_net_connect!(allow: 'codeclimate.com')

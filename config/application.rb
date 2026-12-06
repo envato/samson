@@ -99,7 +99,7 @@ module Samson
         compress: true,
         expires_in: 7.days,
         namespace: "samson-#{Rails.version}-#{RUBY_VERSION}",
-        pool_size: [Integer(ENV.fetch('RAILS_MAX_THREADS', '250')) / 10, 2].max # 1/10 th of threads, see puma.rb
+        pool: {size: [Integer(ENV.fetch('RAILS_MAX_THREADS', '250')) / 10, 2].max} # 1/10 th of threads, see puma.rb
       }
 
       # support memcachier env used by heroku
@@ -230,8 +230,6 @@ module Samson
 
     # front-end libraries are installed by npm (see package.json) and served through sprockets
     config.assets.paths << Rails.root.join("node_modules")
-
-    config.active_support.deprecation = :raise
 
     # avoid permission errors in production and cleanliness test failures in test
     config.active_record.dump_schema_after_migration = Rails.env.development? && ENV["RAILS_DUMP_SCHEMA"] != "false"
