@@ -60,6 +60,23 @@ describe Samson::Hooks do
     end
   end
 
+  describe Samson::Hooks::Plugin do
+    describe "#add_assets" do
+      let(:precompile) { Rails.application.config.assets.precompile }
+
+      it "precompiles the bundles a plugin has" do
+        precompile.must_include "env/application.js"
+        precompile.must_include "env/application.css"
+        precompile.must_include "kubernetes/application.css"
+      end
+
+      it "does not precompile bundles a plugin does not have" do
+        precompile.wont_include "kubernetes/application.js"
+        precompile.wont_include "slack_app/application.js"
+      end
+    end
+  end
+
   describe '.with_callback' do
     def hooks
       Samson::Hooks.send(:hooks, :stage_clone)

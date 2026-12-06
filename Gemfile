@@ -107,7 +107,7 @@ end
 
 group :assets do
   gem 'sprockets-rails'
-  gem 'sprockets', '~> 3.7'
+  gem 'sprockets'
   gem 'sass-rails'
   gem 'uglifier'
   gem 'bootstrap-sass', '>= 3.4.1'

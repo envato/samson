@@ -104,6 +104,15 @@ module Samson
         Rails.application.config.paths["db/migrate"] << migrations if Dir.exist?(migrations)
       end
 
+      # registers the plugin's application.js and application.css bundles for precompilation, so the layout can
+      # include them in production
+      def add_assets
+        {"javascripts" => "js", "stylesheets" => "css"}.each do |folder, extension|
+          next if Dir["#{@folder}/app/assets/#{folder}/#{name}/application.*"].empty?
+          Rails.application.config.assets.precompile << "#{name}/application.#{extension}"
+        end
+      end
+
       def add_decorators
         Dir["#{decorators_root}/**/*_decorator.rb"].each do |path|
           Samson::Hooks.decorator(decorator_class(path), path)
@@ -196,6 +205,7 @@ module Samson
         Samson::Hooks.plugins.
           each(&:setup_and_require).
           each(&:add_migrations).
+          each(&:add_assets).
           each(&:add_decorators)
       end
 
