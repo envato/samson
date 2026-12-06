@@ -23,8 +23,7 @@ class EnvironmentVariableGroup < ActiveRecord::Base
   end
 
   def as_json(options = {})
-    methods = options.delete(:methods) || []
-    super({methods: [:variable_names] + methods}.merge(options))
+    super(options.merge(methods: [:variable_names, *options[:methods]]))
   end
 
   private

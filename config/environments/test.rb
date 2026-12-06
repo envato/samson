@@ -49,12 +49,6 @@ Rails.application.configure do
   # Raise on deprecations, so they are fixed before the Rails version that removes them.
   config.active_support.deprecation = :raise
 
-  # Raise exceptions for disallowed deprecations.
-  config.active_support.disallowed_deprecation = :raise
-
-  # Tell Active Support which deprecation messages to disallow.
-  config.active_support.disallowed_deprecation_warnings = []
-
   # Raises error for missing translations.
   # config.i18n.raise_on_missing_translations = true
 
