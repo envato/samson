@@ -55,7 +55,7 @@ require_relative "../lib/samson/env_check"
 module Samson
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 8.0
+    config.load_defaults 8.1
 
     # the Rails default of `true` breaks test/models/user_test.rb see https://github.com/rails/rails/issues/40867
     config.active_record.has_many_inversing = false

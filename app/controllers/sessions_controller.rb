@@ -85,8 +85,9 @@ class SessionsController < ApplicationController
     )
   end
 
+  # sends the user back to where they started signing in, or to the root path when that location is not on samson
   def redirect_to_origin_or_default
-    redirect_to request.env['omniauth.origin'] || root_path
+    redirect_to url_from(request.env['omniauth.origin']) || root_path
   end
 
   def login(options = {})
