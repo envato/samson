@@ -9,8 +9,7 @@ describe "cleanliness" do
     roots = (Samson::Hooks.plugins.map(&:folder).map { |f| "#{f}/" } + [""])
     models = Dir["{#{roots.join(",")}}app/models/**/*.rb"].grep_v(/\/concerns\//)
     models.size.must_be :>, 20
-    models.map! { |f| f.sub(/.*\/plugins\/[^\/]+\//, "").sub("app/models/", "") }
-    models.each { |f| require f }
+    Dir["{#{roots.join(",")}}app/models"].each { |dir| Rails.autoloaders.main.eager_load_dir(dir) }
     ActiveRecord::Base.descendants
   end
 

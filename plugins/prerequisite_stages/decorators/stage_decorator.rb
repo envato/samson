@@ -18,7 +18,7 @@ Module.new do
 end
 )
 
-  serialize :prerequisite_stage_ids, type: Array
+  serialize :prerequisite_stage_ids, type: Array, coder: YAML
 
   validate :validate_prerequisites, if: :prerequisite_stage_ids_changed?
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 class CovertNextStageIdsToInteger < ActiveRecord::Migration[5.0]
   class Stage < ActiveRecord::Base
-    serialize :next_stage_ids, type: Array
+    serialize :next_stage_ids, type: Array, coder: YAML
   end
 
   def up

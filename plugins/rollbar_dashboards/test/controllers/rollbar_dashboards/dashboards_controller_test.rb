@@ -42,7 +42,7 @@ describe RollbarDashboards::DashboardsController do
         Samson::ErrorNotifier.expects(:notify)
         assert_request(:get, endpoint, to_return: {status: 400}) do
           get_dashboard(project)
-          assert_select 'p', text: 'Failed to contact rollbar'
+          response.body.must_equal 'Failed to contact rollbar'
         end
       end
 
@@ -133,7 +133,7 @@ describe RollbarDashboards::DashboardsController do
 
         assert_create_rql_job(return_value: {status: 400}) do
           get_dashboard(deploy)
-          assert_select 'p', text: 'Failed to contact rollbar'
+          response.body.must_equal 'Failed to contact rollbar'
         end
       end
 
@@ -144,7 +144,7 @@ describe RollbarDashboards::DashboardsController do
         assert_create_rql_job do
           assert_rql_job_result(body: 'invalidstuffs') do
             get_dashboard(deploy)
-            assert_select 'p', text: 'Failed to contact rollbar'
+            response.body.must_equal 'Failed to contact rollbar'
           end
         end
       end

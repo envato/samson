@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-require 'datadog_monitor' # prevent random load errors in dev server
 
 class DatadogMonitorQuery < ActiveRecord::Base
   # add new handling code to datadog_monitor.rb when adding

@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
-require 'docker_registry'
-
 if !Rails.env.test? && !ENV['PRECOMPILE'] && ENV['DOCKER_FEATURE']
-  DockerRegistry.check_config!
+  # app classes cannot be autoloaded while initializers run
+  Rails.application.config.after_initialize { DockerRegistry.check_config! }
 
   # ensure that --cache-from is supported (v13+)
   min_version = 13

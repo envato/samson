@@ -268,7 +268,7 @@ describe Lock do
 
     it "does not store associations" do
       lock # trigger create
-      Marshal.dump(Lock.send(:all_cached).first).size.must_be :<, 2000
+      Marshal.dump(Lock.send(:all_cached).first).size.must_be :<, 1500
     end
   end
 
