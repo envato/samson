@@ -72,6 +72,9 @@ module Samson
     # the new default of `true` turns the filters into a Regexp, which Rollbar ignores when scrubbing parameters.
     config.precompile_filter_parameters = false
 
+    # `to_time` keeps the receiver's time zone, not only its offset; Rails 8.0 deprecates every other value.
+    config.active_support.to_time_preserves_timezone = :zone
+
     # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
     config.force_ssl = (ENV["FORCE_SSL"] == "1")
     config.ssl_options = {redirect: {exclude: ->(request) { request.path.match?(/^\/ping(\/|$)/) }}}

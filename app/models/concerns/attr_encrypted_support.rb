@@ -12,14 +12,14 @@ module AttrEncryptedSupport
   end
 
   def as_json(options = {})
-    options[:except] ||= []
-    options[:except] += [
+    except = [
+      *options[:except],
       :encryption_key_sha,
       *self.class.attr_encrypted_encrypted_attributes.keys.flat_map do |column|
         [column, :"encrypted_#{column}_iv", :"encrypted_#{column}"]
       end
     ]
-    super(options)
+    super(options.merge(except: except))
   end
 
   private

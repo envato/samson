@@ -25,6 +25,18 @@ describe AttrEncryptedSupport do
       )
     end
 
+    it "accepts frozen options" do
+      secret.as_json({except: [:creator_id]}.freeze).keys.must_equal(
+        ["id", "updater_id", "created_at", "updated_at", "visible", "comment", "deprecated_at"]
+      )
+    end
+
+    it "does not include encrypted attributes when serializing an array" do
+      [secret].as_json(methods: []).first.keys.must_equal(
+        ["id", "updater_id", "creator_id", "created_at", "updated_at", "visible", "comment", "deprecated_at"]
+      )
+    end
+
     it "does not change user supplied excepts" do
       except = [:name]
       secret.as_json(except: except)

@@ -37,6 +37,16 @@ describe EnvironmentVariableGroup do
       it "includes variable names" do
         group.as_json.fetch("variable_names").must_equal ["A"]
       end
+
+      it "keeps caller methods and accepts frozen options" do
+        json = group.as_json({methods: [:to_param]}.freeze)
+        json.fetch("variable_names").must_equal ["A"]
+        json.fetch("to_param").must_equal group.to_param
+      end
+
+      it "includes variable names when serializing an array" do
+        [group].as_json(methods: []).first.fetch("variable_names").must_equal ["A"]
+      end
     end
 
     describe "#variable_names" do
