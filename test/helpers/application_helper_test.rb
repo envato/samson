@@ -278,6 +278,12 @@ describe ApplicationHelper do
       link.must_include "/projects/foo/stages/staging"
     end
 
+    it "can link directly to a resource without a name" do
+      stage = stages(:test_staging)
+      stage.name = nil
+      link_to_delete(stage).must_include "Delete Stage ?"
+    end
+
     it "builds a hint when disabled" do
       link_to_delete("/foo", disabled: "Foo").must_equal(
         "<span title=\"Foo\" class=\"mouseover\">Delete</span>"

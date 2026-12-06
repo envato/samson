@@ -6,7 +6,7 @@ SingleCov.covered!
 describe DeployGroupsStage do
   describe "#destroy" do
     let(:deploy_groups_stage) do
-      stages(:test_staging).deploy_groups_stages.first
+      stages(:test_staging).deploy_groups_stages.take
     end
 
     it "destroys" do

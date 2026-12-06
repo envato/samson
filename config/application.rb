@@ -60,8 +60,8 @@ module Samson
     # the Rails default of `true` breaks test/models/user_test.rb see https://github.com/rails/rails/issues/40867
     config.active_record.has_many_inversing = false
 
-    # the Rails default of `true` breaks redirecting to shields.io.
-    config.action_controller.raise_on_open_redirects = false
+    # the Rails default of `:raise` raises on the deploy badge's redirect to img.shields.io.
+    config.action_controller.action_on_open_redirect = :log
 
     # the Rails default of `true` breaks tests.
     config.active_support.executor_around_test_case = false

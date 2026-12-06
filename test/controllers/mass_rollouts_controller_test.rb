@@ -377,19 +377,19 @@ describe MassRolloutsController do
         end
 
         it "removes the stale deploy_group links as well" do
-          assert DeployGroupsStage.where(stage_id: stage.id, deploy_group_id: deploy_group.id).first
+          assert DeployGroupsStage.where(stage_id: stage.id, deploy_group_id: deploy_group.id).exists?
 
           post :merge, params: {deploy_group_id: deploy_group}
 
-          refute DeployGroupsStage.where(stage_id: stage.id, deploy_group_id: deploy_group.id).first
+          refute DeployGroupsStage.where(stage_id: stage.id, deploy_group_id: deploy_group.id).exists?
         end
 
         it "replaces the stale stage deploy group link with one for the template stage" do
-          refute DeployGroupsStage.where(stage_id: template_stage.id, deploy_group_id: deploy_group.id).first
+          refute DeployGroupsStage.where(stage_id: template_stage.id, deploy_group_id: deploy_group.id).exists?
 
           post :merge, params: {deploy_group_id: deploy_group}
 
-          assert DeployGroupsStage.where(stage_id: template_stage.id, deploy_group_id: deploy_group.id).first
+          assert DeployGroupsStage.where(stage_id: template_stage.id, deploy_group_id: deploy_group.id).exists?
         end
 
         describe "commands differ between clone and template" do

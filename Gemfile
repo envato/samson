@@ -3,7 +3,7 @@ source 'https://rubygems.org'
 
 # gems that have rails engines are are always needed
 group :preload do
-  rails_version = '~> 8.0.0'
+  rails_version = '~> 8.1.0'
   gem 'railties', rails_version
   gem 'actioncable', rails_version
   gem 'actionmailer', rails_version
