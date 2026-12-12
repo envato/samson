@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -38,8 +38,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_070000) do
 
   create_table "builds", id: :serial, force: :cascade do |t|
     t.integer "project_id", null: false
-    t.string "git_sha", limit: 128
-    t.string "git_ref"
+    t.string "git_sha", limit: 128, null: false
+    t.string "git_ref", null: false
     t.string "docker_tag"
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
@@ -201,6 +201,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_070000) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "revoked_at", precision: nil
     t.string "scopes"
+    t.index ["application_id"], name: "index_oauth_access_grants_on_application_id"
     t.index ["token"], name: "index_oauth_access_grants_on_token", unique: true
   end
 
@@ -216,6 +217,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_070000) do
     t.string "previous_refresh_token", default: "", null: false
     t.string "description"
     t.datetime "last_used_at", precision: nil
+    t.index ["application_id"], name: "index_oauth_access_tokens_on_application_id"
     t.index ["refresh_token"], name: "index_oauth_access_tokens_on_refresh_token", unique: true
     t.index ["resource_owner_id"], name: "index_oauth_access_tokens_on_resource_owner_id"
     t.index ["token"], name: "index_oauth_access_tokens_on_token", unique: true
@@ -275,7 +277,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_070000) do
     t.string "release_branch"
     t.string "permalink", null: false
     t.text "description"
-    t.string "owner", limit: 255
+    t.string "owner"
     t.boolean "include_new_deploy_groups", default: false, null: false
     t.string "docker_release_branch"
     t.string "release_source", default: "any", null: false
@@ -363,7 +365,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_070000) do
     t.string "permalink", null: false
     t.text "dashboard"
     t.boolean "email_committers_on_automated_deploy_failure", default: false, null: false
-    t.string "static_emails_on_automated_deploy_failure", limit: 255
+    t.string "static_emails_on_automated_deploy_failure"
     t.boolean "no_code_deployed", default: false, null: false
     t.boolean "is_template", default: false, null: false
     t.integer "template_stage_id"
@@ -402,7 +404,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_070000) do
   end
 
   create_table "users", id: :serial, force: :cascade do |t|
-    t.string "name"
+    t.string "name", null: false
     t.string "email"
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
