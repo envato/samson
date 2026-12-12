@@ -8,7 +8,6 @@ class GitRepository
   extend ::Samson::PerformanceTracer::Tracers
 
   attr_reader :executor # receives all command output, see Project#build_repository for using another
-  attr_accessor :full_checkout
 
   # The directory in which repositories should be cached.
   # TODO: find out and comment why this needs to be settable or make read-only self. method
@@ -94,11 +93,6 @@ class GitRepository
     updated
   end
 
-  # clear worktrees that are deleted
-  def prune_worktree
-    capture_stdout "git", "worktree", "prune", dir: repo_cache_dir
-  end
-
   private
 
   attr_reader :repository_url, :repository_directory
@@ -155,18 +149,11 @@ class GitRepository
   end
 
   def checkout(git_reference, work_dir)
-    if full_checkout
-      executor.execute(
-        "git clone #{repo_cache_dir} #{work_dir.shellescape}",
-        "cd #{work_dir.shellescape}",
-        "git checkout --quiet #{git_reference.shellescape}"
-      )
-    else
-      executor.execute(
-        "cd #{repo_cache_dir}",
-        "git worktree add #{work_dir.shellescape} #{git_reference.shellescape} --force"
-      )
-    end
+    executor.execute(
+      "git clone #{repo_cache_dir} #{work_dir.shellescape}",
+      "cd #{work_dir.shellescape}",
+      "git checkout --quiet #{git_reference.shellescape}"
+    )
   end
 
   def checkout_submodules(pwd)

@@ -36,7 +36,6 @@ describe JobExecution do
     user.name = 'John Doe'
     user.email = 'jdoe@test.com'
     project.repository.send(:clone!)
-    GitRepository.any_instance.stubs(:prune_worktree)
     job.deploy = deploy
     freeze_time
   end
@@ -62,12 +61,6 @@ describe JobExecution do
     execute_job 'foobar'
 
     assert_equal '[04:05:06] monkey', last_line_of_output
-  end
-
-  it 'can do a full checkout when requested' do
-    stage.update_column(:full_checkout, true)
-    execute_job
-    job.output.wont_include 'worktree'
   end
 
   it 'does not fail with nil ENV vars' do
@@ -131,7 +124,6 @@ describe JobExecution do
 
   it "updates the branch to match what's in the remote repository" do
     skip "Somehow broken on CI" if ENV["CI"]
-    GitRepository.any_instance.unstub(:prune_worktree) # fetch refuses to update a branch checked out in a worktree
     execute_on_remote_repo <<-SHELL
       git checkout -b safari
       echo tiger > foo
@@ -205,7 +197,6 @@ describe JobExecution do
   end
 
   it 'maintains a cache of build artifacts between runs' do
-    GitRepository.any_instance.unstub(:prune_worktree) # fetch refuses to update a branch checked out in a worktree
     job.command = 'echo hello > $CACHE_DIR/foo'
     execute_job
 
@@ -500,15 +491,6 @@ describe JobExecution do
     it "does not crash when mktmpdir was interrupted" do
       Dir.expects(:mktmpdir).raises ArgumentError
       assert_raises(ArgumentError) { execution.send(:make_tempdir) }
-    end
-
-    it "removes deleted worktrees" do
-      GitRepository.any_instance.unstub(:prune_worktree)
-      before = `cd #{project.repository.repo_cache_dir} && git worktree list`
-      execution.send(:make_tempdir) do |dir|
-        assert project.repository.checkout_workspace(dir, "master")
-      end
-      `cd #{project.repository.repo_cache_dir} && git worktree list`.must_equal before
     end
   end
 end

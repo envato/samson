@@ -126,7 +126,6 @@ class StagesController < ResourceController
       :run_in_parallel,
       :allow_redeploy_previous_when_failed,
       :static_emails_on_automated_deploy_failure,
-      :full_checkout,
       {
         deploy_group_ids: [],
         command_ids: []
