@@ -33,16 +33,6 @@ Rake::Task['assets:precompile'].prerequisites.unshift :asset_compilation_environ
 Rake::Task['yarn:install'].clear
 
 namespace :test do
-  task migrate_without_plugins: :environment do
-    raise unless ENV.fetch('PLUGINS') == ''
-    begin
-      Rake::Task['db:migrate'].execute
-    rescue
-      puts "\nFailed to execute migrations without plugins, move latest migration to a plugin folder?\n"
-      raise
-    end
-  end
-
   task :jshint do
     sh "npm install"
     sh "npm run-script jshint"
