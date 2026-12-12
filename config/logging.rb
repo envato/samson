@@ -3,7 +3,7 @@
 config = Rails.application.config
 
 if Samson::EnvCheck.set?("RAILS_LOG_TO_STDOUT")
-  # good for heroku or docker
+  # good for docker
   config.logger = ActiveSupport::TaggedLogging.new(ActiveSupport::Logger.new($stdout))
 elsif Samson::EnvCheck.set?("RAILS_LOG_TO_SYSLOG")
   require_relative "../lib/samson/syslog_formatter"

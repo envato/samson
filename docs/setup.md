@@ -30,12 +30,6 @@ bin/setup # Run the setup script to use the test credentials.
 open http://localhost:3000
 ```
 
-### Option C: Heroku
-
-Simple setup, no dependencies, but slow to develop.
-
-[![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/zendesk/samson)
-
 ## Creating the first project
  - Add a new project http://localhost:3000/projects/new
  - name: example-project url: git@github.com:samson-test-org/example-project.git
@@ -65,7 +59,7 @@ To restart the server use `kill -USR1 <pid>` which makes it restart without losi
 ### Environment variables
 
 Set environment variables in your `.env` file, see `.env.example` for documentation on what is required/available.
-Alternatively set them directly in heroku or the process environment.
+Alternatively set them directly in the process environment.
 
 ### Advanced features
 
