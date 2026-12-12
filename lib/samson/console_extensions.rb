@@ -26,6 +26,7 @@ module Samson
       raise "Use PROFILE mode or set Rails.logger.level = 1" unless Rails.logger.level == 1
 
       require 'stackprof' # here because gem is not available in prod where we autoload
+      require 'benchmark'
 
       options[:raw] = true
       options[:mode] ||= :wall
