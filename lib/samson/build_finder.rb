@@ -105,7 +105,7 @@ module Samson
 
     def max_build_wait_time
       if @job.project.docker_image_building_disabled?
-        Integer(ENV['KUBERNETES_EXTERNAL_BUILD_WAIT'] || ENV['EXTERNAL_BUILD_WAIT'] || '5')
+        Integer(ENV['EXTERNAL_BUILD_WAIT'] || '5')
       elsif @job.project.docker_release_branch.present?
         5 # wait a little to avoid duplicate builds on release branch callback
       else

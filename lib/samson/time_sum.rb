@@ -6,7 +6,6 @@ module Samson
     BASE = {
       "execute.command_executor.samson" => :shell,
       "execute.terminal_executor.samson" => :shell,
-      "request.rest_client.samson" => :kubeclient,
       "request.vault.samson" => :vault,
       "request.faraday.samson" => :http,
       "sql.active_record" => :db
