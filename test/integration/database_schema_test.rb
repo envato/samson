@@ -4,37 +4,28 @@ require_relative '../test_helper'
 SingleCov.not_covered!
 
 describe "database schema" do
-  let_all(:table_definitions) do
-    tables = []
-
-    conn = mock('adapter')
-    conn.stub_everything
-    conn.define_singleton_method(:create_table) do |name, *_, &blk|
-      table = ActiveRecord::Base.connection.send(:create_table_definition, name)
-      blk.call(table)
-      tables << table
-    end
-
-    ActiveRecord::Schema[8.1].stub(:define, ->(*_, &blk) { conn.instance_eval(&blk) }) do
-      load 'db/schema.rb'
-    end
+  # The application's tables, keyed by name, with the columns the test database reports for each.
+  let_all(:table_columns) do
+    connection = ActiveRecord::Base.connection
+    internal = [ActiveRecord::Base.schema_migrations_table_name, ActiveRecord::Base.internal_metadata_table_name]
+    tables = (connection.tables - internal).index_with { |table| connection.columns(table) }
 
     tables.size.must_be :>, 10
     tables.freeze
   end
 
   it "does not have limits too big for postgres in schema" do
-    table_definitions.flat_map do |table|
-      table.columns.map do |column|
-        if column.options[:limit] && column.options[:limit] > 1073741823
-          "#{table.name} #{column.name} has too large of a limit... use 1073741823 or lower"
-        end
-      end.compact
+    bad = table_columns.flat_map do |table, columns|
+      columns.select { |c| c.limit && c.limit > 1073741823 }.map do |column|
+        "#{table} #{column.name} has too large of a limit... use 1073741823 or lower"
+      end
     end
+
+    assert bad.empty?, bad.join("\n")
   end
 
   it "has created/updated for all tables" do
-    bad = table_definitions.reject { |t| t[:created_at] && t[:updated_at] }.map(&:name)
+    bad = table_columns.reject { |_, columns| (["created_at", "updated_at"] - columns.map(&:name)).empty? }.keys
 
     # ignored tables
     bad -= [
@@ -53,10 +44,9 @@ describe "database schema" do
   end
 
   it "does not have 3-state booleans (nil/false/true)" do
-    bad = table_definitions.
-      flat_map(&:columns).
-      select { |c| c.type == :boolean && c.options[:null] != false }.
-      map(&:name)
+    bad = table_columns.flat_map do |table, columns|
+      columns.select { |c| c.type == :boolean && c.null }.map { |c| "#{table}.#{c.name}" }
+    end
 
     assert bad.empty?, "Boolean columns missing a default or null: false\n#{bad.join("\n")}"
   end
