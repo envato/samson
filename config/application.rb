@@ -89,37 +89,7 @@ module Samson
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: ['generators', 'tasks'])
 
-    case ENV["CACHE_STORE"]
-    when "memory"
-      config.cache_store = :memory_store # to debug cache keys, bundle open activesupport -> active_support/cache.rb#log
-    when "memcached"
-      require_relative "initializers/sockify"
-      options = {
-        value_max_bytes: 3000000,
-        compress: true,
-        expires_in: 7.days,
-        namespace: "samson-#{Rails.version}-#{RUBY_VERSION}",
-        pool: {size: [Integer(ENV.fetch('RAILS_MAX_THREADS', '250')) / 10, 2].max} # 1/10 th of threads, see puma.rb
-      }
-
-      # support memcachier env used by heroku
-      # https://devcenter.heroku.com/articles/memcachier#rails-3-and-4
-      if ENV["MEMCACHIER_SERVERS"]
-        servers = (ENV["MEMCACHIER_SERVERS"]).split(",")
-        options.merge!(
-          username: ENV["MEMCACHIER_USERNAME"],
-          password: ENV["MEMCACHIER_PASSWORD"],
-          failover: true,
-          socket_timeout: 1.5,
-          socket_failure_delay: 0.2
-        )
-      else
-        servers = ["localhost:11211"]
-      end
-      config.cache_store = :mem_cache_store, servers, options
-    else
-      raise "Set CACHE_STORE environment variable to either memory or memcached"
-    end
+    config.cache_store = :memory_store # to debug cache keys, bundle open activesupport -> active_support/cache.rb#log
 
     # Allow streaming
     config.preload_frameworks = true

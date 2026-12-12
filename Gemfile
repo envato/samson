@@ -11,7 +11,6 @@ group :preload do
 
   gem 'csv'
   gem 'dotenv'
-  gem 'connection_pool'
   gem 'marco-polo' # TODO: https://github.com/arches/marco-polo/pull/16
 
   # AR extensions
@@ -27,7 +26,6 @@ gem 'dogstatsd-ruby'
 gem 'puma', '~>7.2.1'
 gem 'attr_encrypted'
 gem 'sawyer'
-gem 'dalli'
 gem 'oauth2', '~> 2.1'
 gem 'omniauth', '~>2.0'
 gem 'omniauth-oauth2'

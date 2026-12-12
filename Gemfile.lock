@@ -159,8 +159,6 @@ GEM
       rexml
     crass (1.0.9)
     csv (3.3.7)
-    dalli (3.2.17)
-      logger
     date (3.6.0)
     debug_inspector (1.2.0)
     diffy (3.4.4)
@@ -521,9 +519,7 @@ DEPENDENCIES
   coderay
   commonmarker
   concurrent-ruby
-  connection_pool
   csv
-  dalli
   diffy
   dogstatsd-ruby
   doorkeeper (~> 5.9.1)
@@ -633,7 +629,6 @@ CHECKSUMS
   crack (0.4.6) sha256=ee251d0aab36ab196946b851fd129870d66bdde4855cfdb3078d86a619c28864
   crass (1.0.9) sha256=5d39d4246b0b2d42abf3af08dde783c0d1015d3e7dbec0e764bbf0c61baa215c
   csv (3.3.7) sha256=15a3f16f6628da8664d455eb634e7f22031bcf53044923caf56975109e71b9f8
-  dalli (3.2.17) sha256=3c4d119e7a69297e1c607dc23313db926f88b03cea97c6623aa179cab076db70
   date (3.6.0) sha256=18ac945c4e24ebd93534f8eab8c2fd8c5604b3e977105b3798d62a1e8d27b580
   debug_inspector (1.2.0) sha256=9bdfa02eebc3da163833e6a89b154084232f5766087e59573b70521c77ea68a2
   diffy (3.4.4) sha256=79384ab5ca82d0e115b2771f0961e27c164c456074bd2ec46b637ebf7b6e47e3
