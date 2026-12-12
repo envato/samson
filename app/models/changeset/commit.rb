@@ -31,9 +31,7 @@ class Changeset::Commit
     @data.commit.message.split("\n").first || ""
   end
 
-  def sha
-    @data.sha
-  end
+  delegate :sha, to: :@data
 
   def short_sha
     @data.sha.slice(0, 7)

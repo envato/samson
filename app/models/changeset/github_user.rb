@@ -28,9 +28,7 @@ class Changeset::GithubUser
     "#{Rails.application.config.samson.github.web_url}/#{login}" if login
   end
 
-  def login
-    @data.login
-  end
+  delegate :login, to: :@data
 
   def identifier
     "@#{login}" if login

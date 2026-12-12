@@ -4,6 +4,7 @@ class DockerRegistry
   class << self
     delegate :first, to: :all
 
+    # rubocop:disable Rails/Exit -- stops boot when the registry configuration is missing
     def check_config!
       return if ENV['DOCKER_REGISTRIES'].present?
       if ENV['DOCKER_REGISTRY']
@@ -16,6 +17,7 @@ class DockerRegistry
         abort '*** DOCKER_REGISTRIES environment variable must be configured when DOCKER_FEATURE is enabled ***'
       end
     end
+    # rubocop:enable Rails/Exit
 
     # TODO: might be best to use .fetch here and fail when it is an empty string to prevent weird usecases
     def all
