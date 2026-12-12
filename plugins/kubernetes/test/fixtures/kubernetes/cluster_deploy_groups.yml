@@ -1,9 +1,0 @@
-pod1:
-  deploy_group: pod1
-  cluster: test_cluster
-  namespace: pod1
-
-pod2:
-  deploy_group: pod2
-  cluster: test_cluster
-  namespace: pod2

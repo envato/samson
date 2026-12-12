@@ -3,7 +3,7 @@ require_relative '../test_helper'
 
 SingleCov.covered!
 
-describe SamsonDatadog do
+describe SamsonGithub do
   let(:deploy) { deploys(:succeeded_test) }
   let(:stage) { deploy.stage }
 

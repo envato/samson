@@ -70,13 +70,7 @@ class DockerBuilderService
       where(dockerfile: @build.dockerfile).
       last&.docker_repo_digest
 
-    builder = if defined?(SamsonGcloud::ImageBuilder) && @build.project.build_with_gcb
-      SamsonGcloud::ImageBuilder
-    else
-      ImageBuilder
-    end
-
-    builder.build_image(
+    ImageBuilder.build_image(
       tmp_dir, @build, @execution.executor, tag_as_latest: tag_as_latest, cache_from: cache
     )
   end

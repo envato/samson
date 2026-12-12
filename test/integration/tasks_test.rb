@@ -13,7 +13,7 @@ describe "db" do
     Stage.delete_all
     Release.delete_all
     Project.any_instance.expects(:clone_repository)
-    assert_difference 'Project.count', +2 do
+    assert_difference 'Project.count', +1 do
       load "db/seeds.rb" # ideally call tasks["db:seed"].execute, but that is in a different transaction
     end
   end

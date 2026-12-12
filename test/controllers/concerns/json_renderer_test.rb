@@ -51,24 +51,24 @@ describe "JsonRenderer Integration" do
       ids.size.must_equal ids.uniq.size
     end
 
-    it "renders has_one with id" do
-      get '/deploy_groups.json', params: {includes: 'kubernetes_cluster'}
-      json.keys.must_equal ['deploy_groups', 'kubernetes_clusters']
-      json['deploy_groups'].first.keys.must_include "kubernetes_cluster_id"
-    end
+    describe "with a has_one association" do
+      let(:stage) { stages(:test_staging) }
 
-    it "does not render missing has_one as nil" do
-      Kubernetes::Cluster.delete_all
-      get '/deploy_groups.json', params: {includes: 'kubernetes_cluster'}
-      json['kubernetes_clusters'].must_equal []
-    end
+      def request_stage
+        get "/projects/#{stage.project.to_param}/stages/#{stage.to_param}.json", params: {includes: 'lock'}
+      end
 
-    it "can add custom things via yield" do
-      project = projects(:test)
-      stage = stages(:test_staging)
-      get "/projects/#{project.to_param}/stages/#{stage.to_param}.json?include=kubernetes_matrix"
-      json.keys.must_equal ['stage']
-      assert json['stage'].key?('kubernetes_matrix')
+      it "renders has_one with id" do
+        lock = Lock.create!(user: users(:admin), resource: stage)
+        request_stage
+        json.keys.must_equal ['stage', 'locks']
+        json['stage']['lock_id'].must_equal lock.id
+      end
+
+      it "does not render missing has_one as nil" do
+        request_stage
+        json['locks'].must_equal []
+      end
     end
 
     it "shows a descriptive error to users that use unsupported includes" do

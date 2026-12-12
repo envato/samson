@@ -83,13 +83,6 @@ module Samson
     # all the builds we could use, starting with the finished ones
     def possible_builds
       commits = [@job.commit]
-
-      if defined?(SamsonKubernetes) && @job.deploy.kubernetes_reuse_build
-        previous_scope = @job.deploy.stage.deploys.prior_to(@job.deploy).where(kubernetes_reuse_build: false)
-        previous = previous_scope.first&.job&.commit
-        commits.unshift previous if previous
-      end
-
       Build.where(git_sha: commits).sort_by { |build| [commits.index(build.git_sha), -build.updated_at.to_i] }
     end
 

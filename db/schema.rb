@@ -11,7 +11,6 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
-
   create_table "audits" do |t|
     t.integer "auditable_id", null: false
     t.string "auditable_type", null: false
@@ -37,8 +36,8 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
   create_table "builds", id: :integer do |t|
     t.integer "project_id", null: false
     t.integer "number"
-    t.string "git_sha", limit: 128, null: false
-    t.string "git_ref", null: false
+    t.string "git_sha", limit: 128
+    t.string "git_ref"
     t.string "docker_tag"
     t.string "docker_repo_digest"
     t.integer "docker_build_job_id"
@@ -72,19 +71,6 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.datetime "updated_at", null: false
     t.text "filters"
     t.string "status", default: "pending", null: false
-  end
-
-  create_table "datadog_monitor_queries" do |t|
-    t.string "query", null: false
-    t.string "match_target"
-    t.string "match_source"
-    t.string "failure_behavior"
-    t.integer "check_duration"
-    t.integer "scope_id", null: false
-    t.string "scope_type", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["scope_id", "scope_type"], name: "index_datadog_monitor_queries_on_scope_id_and_scope_type", length: { scope_type: 100 }
   end
 
   create_table "deploy_builds" do |t|
@@ -127,13 +113,10 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.datetime "started_at"
     t.datetime "deleted_at"
     t.boolean "release", default: false, null: false
-    t.boolean "kubernetes", default: false, null: false
     t.integer "project_id", null: false
     t.boolean "kubernetes_rollback", default: true, null: false
-    t.boolean "kubernetes_reuse_build", default: false, null: false
     t.text "env_state", size: :medium
     t.boolean "redeploy_previous_when_failed", default: false, null: false
-    t.boolean "kubernetes_ignore_kritis_vulnerabilities", default: false, null: false
     t.index ["deleted_at"], name: "index_deploys_on_deleted_at"
     t.index ["job_id", "deleted_at"], name: "index_deploys_on_job_id_and_deleted_at"
     t.index ["project_id", "deleted_at"], name: "index_deploys_on_project_id_and_deleted_at"
@@ -192,118 +175,6 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.index ["project_id"], name: "index_jobs_on_project_id"
     t.index ["status"], name: "index_jobs_on_status", length: 191
     t.index ["user_id"], name: "index_jobs_on_user_id"
-  end
-
-  create_table "kubernetes_cluster_deploy_groups", id: :integer do |t|
-    t.integer "kubernetes_cluster_id", null: false
-    t.integer "deploy_group_id", null: false
-    t.string "namespace", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["deploy_group_id"], name: "index_kubernetes_cluster_deploy_groups_on_deploy_group_id"
-    t.index ["kubernetes_cluster_id"], name: "index_kuber_cluster_deploy_groups_on_kuber_cluster_id"
-  end
-
-  create_table "kubernetes_clusters", id: :integer do |t|
-    t.string "name"
-    t.string "description"
-    t.string "config_filepath"
-    t.string "config_context"
-    t.datetime "created_at"
-    t.datetime "updated_at"
-    t.string "auth_method", default: "context", null: false
-    t.string "api_endpoint"
-    t.text "encrypted_client_cert"
-    t.string "encrypted_client_cert_iv"
-    t.text "encrypted_client_key"
-    t.string "encrypted_client_key_iv"
-    t.string "encryption_key_sha"
-    t.boolean "verify_ssl", default: false, null: false
-    t.boolean "kritis_breakglass", default: false, null: false
-  end
-
-  create_table "kubernetes_deploy_group_roles", id: :integer do |t|
-    t.integer "project_id", null: false
-    t.integer "deploy_group_id", null: false
-    t.integer "replicas", null: false
-    t.integer "limits_memory", null: false
-    t.decimal "limits_cpu", precision: 6, scale: 2, null: false
-    t.integer "kubernetes_role_id", null: false
-    t.decimal "requests_cpu", precision: 6, scale: 2, null: false
-    t.integer "requests_memory", null: false
-    t.boolean "delete_resource", default: false, null: false
-    t.boolean "no_cpu_limit", default: false, null: false
-    t.boolean "inject_istio_annotation", default: false, null: false
-    t.index ["deploy_group_id"], name: "index_kubernetes_deploy_group_roles_on_deploy_group_id"
-    t.index ["project_id", "deploy_group_id", "kubernetes_role_id"], name: "index_kubernetes_deploy_group_roles_on_project_dg_kr", unique: true
-  end
-
-  create_table "kubernetes_namespaces" do |t|
-    t.string "name", null: false
-    t.string "comment", limit: 512
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.text "template"
-    t.index ["name"], name: "index_kubernetes_namespaces_on_name", unique: true, length: 191
-  end
-
-  create_table "kubernetes_release_docs", id: :integer do |t|
-    t.integer "kubernetes_role_id", null: false
-    t.integer "kubernetes_release_id", null: false
-    t.integer "replica_target", null: false
-    t.datetime "created_at"
-    t.datetime "updated_at"
-    t.integer "deploy_group_id"
-    t.text "resource_template", size: :long
-    t.boolean "delete_resource", default: false, null: false
-    t.index ["kubernetes_release_id"], name: "index_kubernetes_release_docs_on_kubernetes_release_id"
-    t.index ["kubernetes_role_id"], name: "index_kubernetes_release_docs_on_kubernetes_role_id"
-  end
-
-  create_table "kubernetes_releases", id: :integer do |t|
-    t.datetime "created_at"
-    t.datetime "updated_at"
-    t.integer "user_id"
-    t.integer "project_id", null: false
-    t.integer "deploy_id"
-    t.string "git_sha", limit: 40, null: false
-    t.string "git_ref"
-    t.string "blue_green_color"
-  end
-
-  create_table "kubernetes_roles", id: :integer do |t|
-    t.integer "project_id", null: false
-    t.string "name", null: false
-    t.string "config_file"
-    t.string "service_name"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.datetime "deleted_at"
-    t.string "resource_name"
-    t.boolean "autoscaled", default: false, null: false
-    t.boolean "blue_green", default: false, null: false
-    t.index ["project_id"], name: "index_kubernetes_roles_on_project_id"
-    t.index ["resource_name", "deleted_at"], name: "index_kubernetes_roles_on_resource_name_and_deleted_at", unique: true, length: { resource_name: 191 }
-    t.index ["service_name", "deleted_at"], name: "index_kubernetes_roles_on_service_name_and_deleted_at", unique: true, length: { service_name: 191 }
-  end
-
-  create_table "kubernetes_stage_roles" do |t|
-    t.integer "stage_id", null: false
-    t.integer "kubernetes_role_id", null: false
-    t.boolean "ignored", default: false, null: false
-  end
-
-  create_table "kubernetes_usage_limits" do |t|
-    t.integer "project_id"
-    t.integer "scope_id"
-    t.string "scope_type"
-    t.integer "memory", null: false
-    t.decimal "cpu", precision: 6, scale: 2, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "comment", limit: 512
-    t.index ["project_id"], name: "index_kubernetes_usage_limits_on_project_id"
-    t.index ["scope_type", "scope_id", "project_id"], name: "index_kubernetes_usage_limits_on_scope", unique: true, length: { scope_type: 20 }
   end
 
   create_table "locks", id: :integer do |t|
@@ -412,13 +283,8 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.text "dashboard"
     t.boolean "docker_image_building_disabled", default: false, null: false
     t.string "dockerfiles"
-    t.boolean "build_with_gcb", default: false, null: false
-    t.boolean "show_gcr_vulnerabilities", default: false, null: false
-    t.integer "kubernetes_rollout_timeout"
-    t.integer "kubernetes_namespace_id"
     t.string "ignore_pending_checks"
     t.index ["build_command_id"], name: "index_projects_on_build_command_id"
-    t.index ["kubernetes_namespace_id"], name: "index_projects_on_kubernetes_namespace_id"
     t.index ["permalink"], name: "index_projects_on_permalink", unique: true, length: 191
     t.index ["token"], name: "index_projects_on_token", unique: true, length: 191
   end
@@ -490,7 +356,6 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.integer "order", null: false
     t.datetime "deleted_at"
     t.boolean "confirm", default: true, null: false
-    t.string "datadog_tags"
     t.boolean "update_github_pull_requests", default: false, null: false
     t.boolean "deploy_on_release", default: false, null: false
     t.boolean "production", default: false, null: false
@@ -500,7 +365,6 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.boolean "email_committers_on_automated_deploy_failure", default: false, null: false
     t.string "static_emails_on_automated_deploy_failure"
     t.boolean "no_code_deployed", default: false, null: false
-    t.boolean "kubernetes", default: false, null: false
     t.boolean "is_template", default: false, null: false
     t.integer "template_stage_id"
     t.boolean "jenkins_email_committers", default: false, null: false
@@ -510,14 +374,11 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.boolean "no_reference_selection", default: false, null: false
     t.boolean "periodical_deploy", default: false, null: false
     t.boolean "builds_in_environment", default: false, null: false
-    t.boolean "block_on_gcr_vulnerabilities", default: false, null: false
     t.float "average_deploy_time"
     t.string "default_reference"
     t.boolean "full_checkout", default: false, null: false
     t.boolean "allow_redeploy_previous_when_failed", default: false, null: false
     t.string "github_pull_request_comment"
-    t.boolean "kubernetes_sample_logs_on_success", default: false, null: false
-    t.boolean "kubernetes_hide_error_logs", default: false, null: false
     t.index ["project_id", "permalink"], name: "index_stages_on_project_id_and_permalink", unique: true, length: { permalink: 191 }
     t.index ["template_stage_id"], name: "index_stages_on_template_stage_id"
   end

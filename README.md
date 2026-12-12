@@ -9,7 +9,7 @@ then selects a version and start the deploy.
 
 Samson will:
  - clone git repository
- - execute commands associated with the stage (or execute API calls for kubernetes)
+ - execute commands associated with the stage
  - stream deploy output to everybody who wants to watch
  - persist deploy output for future review
 

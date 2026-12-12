@@ -28,18 +28,18 @@ describe Samson::Hooks do
     end
 
     it 'can ignore plugins' do
-      with_env PLUGINS: 'all,-kubernetes,-github' do
-        (available_plugins - Samson::Hooks.plugins.map(&:name)).sort.must_equal ['github', 'kubernetes']
-        refute Samson::Hooks.active_plugin?('kubernetes')
+      with_env PLUGINS: 'all,-slack_webhooks,-github' do
+        (available_plugins - Samson::Hooks.plugins.map(&:name)).sort.must_equal ['github', 'slack_webhooks']
+        refute Samson::Hooks.active_plugin?('slack_webhooks')
         refute Samson::Hooks.active_plugin?('github')
         assert Samson::Hooks.active_plugin?('env')
       end
     end
 
     it 'can pick some plugins' do
-      with_env PLUGINS: 'kubernetes, github' do
-        Samson::Hooks.plugins.map(&:name).sort.must_equal ['github', 'kubernetes']
-        assert Samson::Hooks.active_plugin?('kubernetes')
+      with_env PLUGINS: 'slack_webhooks, github' do
+        Samson::Hooks.plugins.map(&:name).sort.must_equal ['github', 'slack_webhooks']
+        assert Samson::Hooks.active_plugin?('slack_webhooks')
         assert Samson::Hooks.active_plugin?('github')
         refute Samson::Hooks.active_plugin?('env')
       end
@@ -67,24 +67,23 @@ describe Samson::Hooks do
       it "precompiles the bundles a plugin has" do
         precompile.must_include "env/application.js"
         precompile.must_include "env/application.css"
-        precompile.must_include "kubernetes/application.css"
       end
 
       it "does not precompile bundles a plugin does not have" do
-        precompile.wont_include "kubernetes/application.js"
+        precompile.wont_include "github/application.js"
       end
     end
   end
 
   describe '.with_callback' do
     def hooks
-      Samson::Hooks.send(:hooks, :stage_clone)
+      Samson::Hooks.send(:hooks, :stage_permitted_params)
     end
 
     it 'adds a hook' do
       before = hooks.size
       before.must_be :>, 1
-      Samson::Hooks.with_callback(:stage_clone, -> {}) do
+      Samson::Hooks.with_callback(:stage_permitted_params, -> {}) do
         hooks.size.must_equal 1
       end
       hooks.size.must_equal before
@@ -125,7 +124,7 @@ describe Samson::Hooks do
   describe ".render_views" do
     it "joins partials" do
       view = stub("View", render: "OUT".html_safe)
-      html = Samson::Hooks.render_views(:stage_show, view)
+      html = Samson::Hooks.render_views(:stage_form, view)
       html.must_include "OUTOUT"
       assert html.html_safe?
     end

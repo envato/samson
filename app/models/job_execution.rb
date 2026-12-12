@@ -142,23 +142,12 @@ class JobExecution
     payload = {
       stage: @stage&.name || "none",
       project: @job.project.name,
-      kubernetes: kubernetes?,
       production: @stage&.production?
     }
 
     Samson::TimeSum.instrument "execute_job.samson", payload do
-      payload[:success] =
-        if kubernetes?
-          Kubernetes::DeployExecutor.new(@job, @output).execute
-        else
-          @executor.execute(*cmds)
-        end
+      payload[:success] = @executor.execute(*cmds)
     end
-  end
-
-  # ideally the plugin should handle this, but that was even hackier
-  def kubernetes?
-    defined?(SamsonKubernetes::SamsonPlugin) && @stage&.kubernetes
   end
 
   def setup(dir)
@@ -171,7 +160,7 @@ class JobExecution
     return unless resolve_ref_to_commit(source)
 
     # checking out reference can be different from commit when a new commit is pushed, but we want nice branch names
-    kubernetes? || @repository.checkout_workspace(dir, source)
+    @repository.checkout_workspace(dir, source)
   end
 
   def resolve_ref_to_commit(source)

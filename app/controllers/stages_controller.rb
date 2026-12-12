@@ -20,12 +20,7 @@ class StagesController < ResourceController
         @pagy, @deploys = pagy(@stage.deploys, page: params[:page], items: 15)
       end
       format.json do
-        render_as_json :stage, @stage, nil, allowed_includes: allowed_includes do |reply|
-          # deprecated way of inclusion, do not add more
-          if params[:include] == "kubernetes_matrix"
-            reply[:stage][:kubernetes_matrix] = Kubernetes::DeployGroupRole.matrix(@stage)
-          end
-        end
+        render_as_json :stage, @stage, nil, allowed_includes: allowed_includes
       end
       format.svg do
         badge =
