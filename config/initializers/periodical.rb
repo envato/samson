@@ -20,17 +20,9 @@ end
 Samson::Periodical.register :report_system_stats, "Report system stats" do
   # https://api.rubyonrails.org/classes/ActiveRecord/ConnectionAdapters/ConnectionPool.html#method-i-stat
   conn_pool_stats = ActiveRecord::Base.connection_pool.stat
-  memcached_available =
-    if Rails.cache.instance_of?(ActiveSupport::Cache::MemoryStore)
-      1
-    else
-      Rails.cache.instance_variable_get(:@data).with { |c| c.send(:ring).servers.count(&:alive?) }
-    end
-
   ActiveSupport::Notifications.instrument(
     "system_stats.samson",
     thread_count: Thread.list.size,
-    memcached_available: memcached_available,
     db_pool_busy: conn_pool_stats[:busy],
     db_pool_dead: conn_pool_stats[:dead],
     db_pool_idle: conn_pool_stats[:idle],
