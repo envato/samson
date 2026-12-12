@@ -7,13 +7,9 @@ to add custom logic / UI and decorators to enhance supported models/controllers 
 
 Available plugins:
 
- - [AWS ECR credential refresher](https://github.com/zendesk/samson/tree/master/plugins/aws_ecr)
- - [Datadog monitoring and deploy tracking](https://github.com/zendesk/samson/tree/master/plugins/datadog)
  - [ENV var management](https://github.com/zendesk/samson/tree/master/plugins/env)
  - [Github](https://github.com/zendesk/samson/tree/master/plugins/github)
- - [Gcloud](https://github.com/zendesk/samson/tree/master/plugins/gcloud)
  - [Hipchat notification](https://github.com/listia/samson_hipchat)
- - [Kubernetes](https://github.com/zendesk/samson/tree/master/plugins/kubernetes)
  - [Release Number From CI](https://github.com/redbubble/samson-release-number-from-ci)
  - [Rollbar error reporting](https://github.com/zendesk/samson/tree/master/plugins/rollbar)
  - [Slack notifications](https://github.com/zendesk/samson/tree/master/plugins/slack_webhooks)

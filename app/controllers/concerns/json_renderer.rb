@@ -70,8 +70,6 @@ module JsonRenderer
     add_json_pagination(json, pagy) if pagy
     JsonRenderer.add_includes(json, resource_list, requested_includes)
 
-    yield json if block_given?
-
     render status: status, json: json
   rescue ActiveRecord::AssociationNotFoundError, JsonRenderer::ForbiddenIncludesError
     render status: :bad_request, json: {status: 400, error: $!.message}

@@ -2,35 +2,6 @@
 <div class="col-lg-10">
   <%= form_tag review_deploy_deploy_group_mass_rollouts_path(@deploy_group), method: :get do %>
 
-    <% if defined?(SamsonKubernetes) %>
-      <div class="form-group">
-        <div class="col-lg-10">
-          <label>Kubernetes</label>
-          <div class="form-group">
-            <div class="col-lg-4 radio">
-              <%= label_tag do %>
-                <%= radio_button_tag :kubernetes, '', :checked %>
-                All
-              <% end %>
-            </div>
-            <div class="col-lg-4 radio">
-              <%= label_tag do %>
-                <%= radio_button_tag :kubernetes, 'true' %>
-                Only Kubernetes
-              <% end %>
-            </div>
-
-            <div class="col-lg-4 radio">
-              <%= label_tag do %>
-                <%= radio_button_tag :kubernetes, 'false' %>
-                Only Non-Kubernetes
-              <% end %>
-            </div>
-          </div>
-        </div>
-      </div>
-    <% end %>
-
     <div class="form-group">
       <div class="col-lg-10">
         <label>Stage Status Filter</label>

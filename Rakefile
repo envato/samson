@@ -84,8 +84,6 @@ task :flay do
     'app/views/admin/secrets/index.html.erb', # search box
     'plugins/slack_webhooks/app/views/samson_slack_webhooks/_fields.html.erb', # cannot reuse form.input
     'app/views/secrets/index.html.erb', # simple html
-    'plugins/kubernetes/app/models/kubernetes/deploy_group_role.rb', # similar but slightly different validations
-    'plugins/datadog/app/views/samson_datadog/_datadog_monitor_queries_fields.html.erb', # simple html
     'app/views/deploy_mailer/_commit_info.text.erb', # simple text
   ]
   flay = Flay.run([*files, '--mass', '25']) # mass threshold is shown mass / occurrences

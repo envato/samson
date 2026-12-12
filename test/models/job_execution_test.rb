@@ -332,7 +332,7 @@ describe JobExecution do
   end
 
   it "reports to statsd" do
-    expected_tags = ['project:duck', 'stage:stage4', 'production:false', 'kubernetes:false']
+    expected_tags = ['project:duck', 'stage:stage4', 'production:false']
 
     Samson.statsd.stubs(:timing)
     Samson.statsd.expects(:timing).with('execute_shell.time', anything, tags: expected_tags)
@@ -374,23 +374,6 @@ describe JobExecution do
       build.update_columns(dockerfile: nil, image_name: 'foo')
       JobExecution.new('master', job).perform
       job.output.must_include "export BUILD_FROM_foo=docker-registry.example.com"
-    end
-  end
-
-  describe "kubernetes" do
-    before do
-      stage.update_column :kubernetes, true
-      DeployGroup.any_instance.stubs(kubernetes_cluster: true)
-    end
-
-    it "does the execution with the kubernetes executor" do
-      Kubernetes::DeployExecutor.any_instance.expects(:execute).returns true
-      execute_job
-    end
-
-    it "does not clone the repo" do
-      GitRepository.any_instance.expects(:checkout_workspace).never
-      execute_job
     end
   end
 

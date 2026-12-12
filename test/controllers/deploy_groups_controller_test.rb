@@ -31,15 +31,6 @@ describe DeployGroupsController do
         json['deploy_groups'].size.must_equal 1
         json['deploy_groups'].first.keys.must_include "name"
       end
-
-      it "can include kubernetes_cluster" do
-        get :index, params: {includes: 'kubernetes_cluster'}, format: :json
-        json.keys.must_equal ['deploy_groups', 'kubernetes_clusters']
-
-        # can find the references
-        json['deploy_groups'].first.keys.must_include "kubernetes_cluster_id"
-        json['kubernetes_clusters'].first.keys.wont_include "deploy_group_id"
-      end
     end
 
     describe "#show" do

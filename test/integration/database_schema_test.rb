@@ -72,8 +72,6 @@ describe "database schema" do
       ["environment_variable_groups", "name"],
       ["environments", "permalink"],
       ["jobs", "status"],
-      ["kubernetes_roles", "name"],
-      ["kubernetes_roles", "service_name"],
       ["releases", "number"],
       ["users", "external_id"],
       ["webhooks", "branch"]
@@ -113,8 +111,6 @@ describe "database schema" do
       "deploy_groups_stages",
       "environment_variables",
       "environment_variable_groups",
-      "kubernetes_deploy_group_roles",
-      "kubernetes_stage_roles",
       "oauth_access_grants",
       "oauth_access_tokens",
       "project_environment_variable_groups",

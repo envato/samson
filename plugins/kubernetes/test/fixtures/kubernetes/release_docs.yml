@@ -1,6 +1,0 @@
-test_release_pod_1:
-  kubernetes_role: app_server
-  kubernetes_release: test_release
-  deploy_group: pod1
-  replica_target: 2
-  resource_template: '{"kind":"Deployment", "metadata":{"name":"app-server", "namespace":"pod1"}}'

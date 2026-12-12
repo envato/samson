@@ -31,18 +31,7 @@ class MassRolloutsController < ApplicationController
       when 'missing'
         @stages.reject!(&:last_succeeded_deploy)
       else
-        return unsupported_option(:status)
-      end
-
-      case params[:kubernetes].to_s.presence
-      when nil
-        # all
-      when 'true'
-        @stages.select!(&:kubernetes?)
-      when 'false'
-        @stages.reject!(&:kubernetes?)
-      else
-        unsupported_option(:kubernetes)
+        unsupported_option(:status)
       end
     end
   end

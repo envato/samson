@@ -65,12 +65,8 @@ gem 'net-imap'
 
 # treat included plugins like gems
 # listed one by one because Dependabot cannot parse a dynamic gemspec path
-gemspec path: 'plugins/aws_ecr'
-gemspec path: 'plugins/datadog'
 gemspec path: 'plugins/env'
-gemspec path: 'plugins/gcloud'
 gemspec path: 'plugins/github'
-gemspec path: 'plugins/kubernetes'
 gemspec path: 'plugins/rollbar'
 gemspec path: 'plugins/slack_webhooks'
 

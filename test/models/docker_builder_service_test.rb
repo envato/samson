@@ -79,14 +79,6 @@ describe DockerBuilderService do
       refute execute_job
     end
 
-    it "can store docker_repo_digest from GCB" do
-      build.project.build_with_gcb = true
-      SamsonGcloud::ImageBuilder.expects(:build_image).returns(digest)
-      call
-      assert execute_job
-      build.reload.docker_repo_digest.must_equal digest
-    end
-
     it "updates docker_repo_digest when rebuildng an image" do
       with_env DOCKER_KEEP_BUILT_IMGS: "1" do
         build.update_column :docker_repo_digest, "old-#{digest}"
@@ -150,13 +142,6 @@ describe DockerBuilderService do
         ImageBuilder.expects(:build_image).with { |*args| args.last[:cache_from].must_be_nil }
         call
       end
-    end
-
-    it "can build with GCB" do
-      build.project.build_with_gcb = true
-      ImageBuilder.unstub(:build_image)
-      SamsonGcloud::ImageBuilder.expects(:build_image).returns(digest)
-      call.must_equal digest
     end
   end
 

@@ -26,7 +26,7 @@ describe Samson::TimeSum do
   end
 
   describe ".instrument" do
-    let(:instrument_args) { {project: "foo", stage: "bar", kubernetes: false, production: false} }
+    let(:instrument_args) { {project: "foo", stage: "bar", production: false} }
 
     it "logs" do
       Rails.logger.expects(:info).with do |payload|

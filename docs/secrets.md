@@ -1,16 +1,11 @@
 # Secrets
 
-Samson can manage secrets for commands, environment variables or kubernetes deploys under `/secrets`.
+Samson can manage secrets for commands and environment variables under `/secrets`.
 
 Lookup logic is in [lib/samson/secrets/key_resolver.rb](/lib/samson/secrets/key_resolver.rb).
 
 Simplest usage is with `secret://some_key` in a command, the secret will be looked up in the secret store and resolved to the most specific secret,
 for example `some_key` might be resolved to `production/my-project/global/some_key` (depending on the environment / project / deploy-group).
-
-### Kubernetes + Vault
-
-When the kubernetes plugin is enabled, secrets can be looked up via an [secret puller init container](https://github.com/zendesk/samson_secret_puller)
-by setting annotations on the deployed resources (needs vault backend).
 
 ### Sharing
 
@@ -38,7 +33,7 @@ The endpoint supports both GET and POST:
 ```
 $ curl -s -H "Content-Type: application/json" -H "Authorization: Bearer $SAMSON_ACCESS_TOKEN" $SAMSON_BASE_URL/secrets/resolve.json?project_id=2&deploy_group=group1&keys[]=a&keys[]=b
 {
-  "a": "global/example-kubernetes/global/a",
+  "a": "global/example-project/global/a",
   "b": null
 }
 
