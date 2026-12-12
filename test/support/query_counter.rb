@@ -10,10 +10,10 @@ class ActiveSupport::TestCase
       next if sql.include?("INSERT INTO")
 
       # resolve binds to make queries less generic (parent_type = ? -> parent_type = 'Project')
-      # needed for sqlite which uses `?` and postgres which uses `$1,$2,...`
+      # postgres uses `$1,$2,...` placeholders
       # ideally find a builtin way of resolving binds
       payload[:type_casted_binds].each do |v|
-        sql = sql.dup.sub!(/\?|\$\d+/, v.inspect) || raise("Unable to find placeholder for #{v.inspect}")
+        sql = sql.dup.sub!(/\$\d+/, v.inspect) || raise("Unable to find placeholder for #{v.inspect}")
       end
 
       # show caller for easy debugging

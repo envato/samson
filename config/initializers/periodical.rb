@@ -31,11 +31,11 @@ Samson::Periodical.register :report_system_stats, "Report system stats" do
     "system_stats.samson",
     thread_count: Thread.list.size,
     memcached_available: memcached_available,
-    mysql_pool_busy: conn_pool_stats[:busy],
-    mysql_pool_dead: conn_pool_stats[:dead],
-    mysql_pool_idle: conn_pool_stats[:idle],
-    mysql_pool_size: conn_pool_stats[:size],
-    mysql_pool_wait: conn_pool_stats[:waiting]
+    db_pool_busy: conn_pool_stats[:busy],
+    db_pool_dead: conn_pool_stats[:dead],
+    db_pool_idle: conn_pool_stats[:idle],
+    db_pool_size: conn_pool_stats[:size],
+    db_pool_wait: conn_pool_stats[:waiting]
   )
 end
 

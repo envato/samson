@@ -8,11 +8,7 @@ if [ ! -e .env ]; then
     ./bin/decode_dot_env .env
 fi
 
-if [ -f db/development.sqlite3 ]; then
-    RAILS_DUMP_SCHEMA=false bundle exec rake db:migrate
-else
-    # NOTE: db:setup fails when schema is not up to date, so we need to do the create+load instead
-    RAILS_DUMP_SCHEMA=false bundle exec rake db:create db:schema:load db:migrate
-fi
+# creates and loads the schema on the first run, migrates afterwards
+RAILS_DUMP_SCHEMA=false bundle exec rake db:prepare
 
 exec bundle exec puma -C config/puma.rb

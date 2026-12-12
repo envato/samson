@@ -19,15 +19,9 @@ describe "db" do
   end
 
   it "produces the current schema from checked in migrations" do
-    require 'rake' # the task DSL that dump.rake uses
-    load File.join(Rails.root, 'lib', 'tasks', 'dump.rake')
+    Rails.application.load_tasks unless defined?(Rake::Task) && Rake::Task.task_defined?("db:schema:dump")
     Rake::Task["db:schema:dump"].execute
-    if ActiveRecord::Base.connection.adapter_name.match?(/mysql/i)
-      # additional expected diff can be mitigated in lib/tasks/dump.rake where we hook into db:schema:dump
-      content = File.read("db/schema.rb")
-      refute content.include?("4294967295"), "replace 4294967295 with 1073741823 in db/schema.rb\n#{content}"
-      diff = `git diff -- db/schema.rb`
-      assert diff.empty?, diff
-    end
+    diff = `git diff -- db/schema.rb`
+    assert diff.empty?, diff
   end
 end

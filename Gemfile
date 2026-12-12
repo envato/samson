@@ -70,17 +70,7 @@ gemspec path: 'plugins/github'
 gemspec path: 'plugins/rollbar'
 gemspec path: 'plugins/slack_webhooks'
 
-group :mysql do
-  gem 'mysql2'
-end
-
-group :postgres do
-  gem 'pg'
-end
-
-group :sqlite do
-  gem "sqlite3"
-end
+gem 'pg'
 
 group :assets do
   gem 'sprockets-rails'
