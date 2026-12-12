@@ -23,7 +23,7 @@ group :preload do
 end
 
 gem 'dogstatsd-ruby'
-gem 'puma', '~>7.2.1'
+gem 'puma'
 gem 'attr_encrypted'
 gem 'sawyer'
 gem 'oauth2', '~> 2.1'
