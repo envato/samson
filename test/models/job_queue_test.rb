@@ -158,7 +158,7 @@ describe JobQueue do
       end
     end
 
-    it 'reports to airbrake when executing jobs were in an unexpected state' do
+    it 'raises when executing jobs were in an unexpected state' do
       with_job_execution do
         subject.instance.instance_variable_get(:@executing)[queue_name] = job_execution
 

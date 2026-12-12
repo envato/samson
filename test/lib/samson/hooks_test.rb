@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require_relative '../../test_helper'
 
-SingleCov.covered! uncovered: 9 # untestable minitest if/else and render_stylesheets / render_javascripts
+SingleCov.covered! uncovered: 7 # untestable minitest if/else and render_stylesheets / render_javascripts
 
 describe Samson::Hooks do
   let(:available_plugins) { Dir['plugins/*'].map { |p| File.basename(p) } }
@@ -28,27 +28,27 @@ describe Samson::Hooks do
     end
 
     it 'can ignore plugins' do
-      with_env PLUGINS: 'all,-kubernetes,-zendesk' do
-        (available_plugins - Samson::Hooks.plugins.map(&:name)).sort.must_equal ['kubernetes', 'zendesk']
+      with_env PLUGINS: 'all,-kubernetes,-github' do
+        (available_plugins - Samson::Hooks.plugins.map(&:name)).sort.must_equal ['github', 'kubernetes']
         refute Samson::Hooks.active_plugin?('kubernetes')
-        refute Samson::Hooks.active_plugin?('zendesk')
+        refute Samson::Hooks.active_plugin?('github')
         assert Samson::Hooks.active_plugin?('env')
       end
     end
 
     it 'can pick some plugins' do
-      with_env PLUGINS: 'kubernetes, zendesk' do
-        Samson::Hooks.plugins.map(&:name).sort.must_equal ['kubernetes', 'zendesk']
+      with_env PLUGINS: 'kubernetes, github' do
+        Samson::Hooks.plugins.map(&:name).sort.must_equal ['github', 'kubernetes']
         assert Samson::Hooks.active_plugin?('kubernetes')
-        assert Samson::Hooks.active_plugin?('zendesk')
+        assert Samson::Hooks.active_plugin?('github')
         refute Samson::Hooks.active_plugin?('env')
       end
     end
 
     it "can load local plugin" do
-      path = '/path/to/samson/plugins/zendesk/lib/samson_zendesk/samson_plugin.rb'
+      path = '/path/to/samson/plugins/github/lib/samson_github/samson_plugin.rb'
       with_env PLUGINS: 'all' do
-        Samson::Hooks::Plugin.new(path).name.must_equal 'zendesk'
+        Samson::Hooks::Plugin.new(path).name.must_equal 'github'
       end
     end
 
@@ -72,7 +72,6 @@ describe Samson::Hooks do
 
       it "does not precompile bundles a plugin does not have" do
         precompile.wont_include "kubernetes/application.js"
-        precompile.wont_include "slack_app/application.js"
       end
     end
   end
@@ -107,18 +106,19 @@ describe Samson::Hooks do
 
     it 'removes all callbacks for hook except for the one for the specified plugin' do
       mock_exception = mock
-      Airbrake.expects(:notify).with(mock_exception, {foo: 'bar'}).once
-      Rollbar.expects(:error).never
-      Sentry.expects(:error).never
+      Rollbar.expects(:warn).with(mock_exception, {foo: 'bar'}).once
+      other_callback = ->(*) { flunk 'callback of another plugin was called' }
 
-      hooks.size.must_equal 3
+      Samson::Hooks.with_callback(:error, *hooks, other_callback) do
+        hooks.size.must_equal 2
 
-      Samson::Hooks.only_callbacks_for_plugin('samson_airbrake', :error) do
-        hooks.size.must_equal 1
-        Samson::Hooks.fire(:error, mock_exception, foo: 'bar').size.must_equal 1
+        Samson::Hooks.only_callbacks_for_plugin('samson_rollbar', :error) do
+          hooks.size.must_equal 1
+          Samson::Hooks.fire(:error, mock_exception, foo: 'bar').size.must_equal 1
+        end
+
+        hooks.size.must_equal 2
       end
-
-      hooks.size.must_equal 3
     end
   end
 

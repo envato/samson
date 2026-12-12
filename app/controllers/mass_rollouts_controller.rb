@@ -142,7 +142,6 @@ class MassRolloutsController < ApplicationController
       template_stage.save!
     end
 
-    stage.project.stages.reload # need to reload to make verify_not_part_of_pipeline have current data and not fail
     stage.soft_delete!(validate: false)
 
     nil
@@ -188,12 +187,6 @@ class MassRolloutsController < ApplicationController
     )
 
     stage.save!
-
-    if template_stage.respond_to?(:next_stage_ids) # pipeline plugin was installed
-      template_stage.next_stage_ids << stage.id
-      template_stage.save!
-    end
-
     stage
   end
 

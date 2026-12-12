@@ -32,7 +32,6 @@ describe "JsonExceptions Integration" do
 
     before do
       stub_session_auth
-      Airbrake.stubs(:build_notice) # prevent threadpool creation
     end
 
     it "presents validation errors" do

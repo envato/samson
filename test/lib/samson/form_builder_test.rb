@@ -173,31 +173,30 @@ describe "Samson::FormBuilder Helper" do
   # NOTE: ideally don't use a plugin model, but we need something with accepts_nested_attributes_for
   describe '#fields_for_many' do
     def render(*args, **kwargs)
-      project.rollbar_dashboards_settings.build # TODO: this does not get rendered
+      stage.slack_webhooks.build # TODO: this does not get rendered
       builder.fields_for_many(*args, **kwargs) do |p|
-        p.text_field :base_url, placeholder: 'thing!'
+        p.text_field :webhook_url, placeholder: 'thing!'
       end
     end
 
-    let(:setting) do
-      RollbarDashboards::Setting.create!(
-        project: projects(:test),
-        base_url: 'https://bingbong.gov/api/1',
-        account_and_project_name: "Foo/Bar",
-        read_token: '12345'
+    let(:webhook) do
+      SlackWebhook.create!(
+        stage: stages(:test_staging),
+        webhook_url: 'https://bingbong.gov/api/1',
+        on_deploy_success: true
       )
     end
-    let(:project) { Project.new(rollbar_dashboards_settings: [setting]) }
-    let(:builder) { Samson::FormBuilder.new(:project, project, self, {}) }
+    let(:stage) { Stage.new(slack_webhooks: [webhook]) }
+    let(:builder) { Samson::FormBuilder.new(:stage, stage, self, {}) }
 
     it 'renders' do
-      result = render(:rollbar_dashboards_settings)
+      result = render(:slack_webhooks)
       result.must_include 'form-group'
       result.must_include 'checkbox'
     end
 
     it 'can include add new row link' do
-      result = render(:rollbar_dashboards_settings, add_rows_allowed: true)
+      result = render(:slack_webhooks, add_rows_allowed: true)
       result.must_include 'Add row'
     end
   end

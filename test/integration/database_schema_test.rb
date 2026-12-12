@@ -74,7 +74,6 @@ describe "database schema" do
       ["jobs", "status"],
       ["kubernetes_roles", "name"],
       ["kubernetes_roles", "service_name"],
-      ["new_relic_applications", "name"],
       ["releases", "number"],
       ["users", "external_id"],
       ["webhooks", "branch"]
@@ -116,7 +115,6 @@ describe "database schema" do
       "environment_variable_groups",
       "kubernetes_deploy_group_roles",
       "kubernetes_stage_roles",
-      "new_relic_applications",
       "oauth_access_grants",
       "oauth_access_tokens",
       "project_environment_variable_groups",

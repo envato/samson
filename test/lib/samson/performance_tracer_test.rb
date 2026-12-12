@@ -19,9 +19,7 @@ describe Samson::PerformanceTracer do
   end
 
   describe '.trace_execution_scoped' do
-    it 'calls all tracers' do
-      SamsonDatadogTracer.expects(:enabled?)
-      SamsonNewRelic.expects(:tracer_enabled?)
+    it 'returns the result of the block' do
       Samson::PerformanceTracer.trace_execution_scoped('test_scope') { :scoped }.must_equal :scoped
     end
 

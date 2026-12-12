@@ -208,7 +208,7 @@ module Samson
     config.samson.export_job.max_age = Integer(ENV['EXPORT_JOB_MAX_AGE'] || 1.day)
     config.samson.start_time = Time.now
 
-    # flowdock uses routes: run after the routes are loaded which happens after after_initialize
+    # resumed jobs can use routes: run after the routes are loaded which happens after after_initialize
     # config.ru sets SERVER_MODE after application.rb is loaded when using `rails s`
     initializer :execute_job, after: :set_routes_reloader_hook do
       if !Rails.env.test? && ENV['SERVER_MODE'] && !ENV['PRECOMPILE']
@@ -240,8 +240,7 @@ end
 
 # Configure sensitive parameters which will be filtered from the log files + errors
 # Must be here instead of in an initializer because plugin initializers run before app initializers
-# Used in plugins/airbrake + rollbar which do not support the 'foo.bar' syntax as rails does
-# https://github.com/airbrake/airbrake-ruby/issues/137
+# Used in plugins/rollbar which does not support the 'foo.bar' syntax as rails does
 Samson::Application.config.session_key = :"_samson_session_#{Rails.env}"
 Rails.application.config.filter_parameters.concat [
   :password, :value, :value_hashed, :token, :access_token, Samson::Application.config.session_key, 'HTTP_AUTHORIZATION'

@@ -16,7 +16,7 @@ Deploy groups are shared by all projects.
 
 ### Stages
 
-A Stage deploys a project to many deploy groups and often maps to 1 environment. While deploying an application to production (for example), one might like to roll it out to different deploy groups in certain order (such as from less sensitive to more sensitive), can also be automated with a [pipeline](/plugins/pipelines/README.md).
+A Stage deploys a project to many deploy groups and often maps to 1 environment. While deploying an application to production (for example), one might like to roll it out to different deploy groups in certain order (such as from less sensitive to more sensitive).
 
 ### Release
 

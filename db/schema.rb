@@ -117,14 +117,6 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.index ["stage_id"], name: "index_deploy_groups_stages_on_stage_id"
   end
 
-  create_table "deploy_response_urls", id: :integer do |t|
-    t.integer "deploy_id", null: false
-    t.string "response_url", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["deploy_id"], name: "index_deploy_response_urls_on_deploy_id", unique: true
-  end
-
   create_table "deploys", id: :integer do |t|
     t.integer "stage_id", null: false
     t.integer "job_id", null: false
@@ -140,14 +132,12 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.boolean "kubernetes_rollback", default: true, null: false
     t.boolean "kubernetes_reuse_build", default: false, null: false
     t.text "env_state", size: :medium
-    t.integer "triggering_deploy_id"
     t.boolean "redeploy_previous_when_failed", default: false, null: false
     t.boolean "kubernetes_ignore_kritis_vulnerabilities", default: false, null: false
     t.index ["deleted_at"], name: "index_deploys_on_deleted_at"
     t.index ["job_id", "deleted_at"], name: "index_deploys_on_job_id_and_deleted_at"
     t.index ["project_id", "deleted_at"], name: "index_deploys_on_project_id_and_deleted_at"
     t.index ["stage_id", "deleted_at"], name: "index_deploys_on_stage_id_and_deleted_at"
-    t.index ["triggering_deploy_id"], name: "index_deploys_on_triggering_deploy_id"
   end
 
   create_table "environment_variable_groups", id: :integer do |t|
@@ -186,27 +176,6 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["project_id"], name: "index_external_environment_variable_groups_on_project_id"
-  end
-
-  create_table "flowdock_flows", id: :integer do |t|
-    t.string "name", null: false
-    t.string "token", null: false
-    t.integer "stage_id", null: false
-    t.datetime "created_at"
-    t.datetime "updated_at"
-  end
-
-  create_table "jenkins_jobs", id: :integer do |t|
-    t.integer "jenkins_job_id"
-    t.string "name", null: false
-    t.string "status"
-    t.string "error"
-    t.integer "deploy_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "url"
-    t.index ["deploy_id"], name: "index_jenkins_jobs_on_deploy_id"
-    t.index ["jenkins_job_id"], name: "index_jenkins_jobs_on_jenkins_job_id"
   end
 
   create_table "jobs", id: :integer do |t|
@@ -350,12 +319,6 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.index ["resource_id", "resource_type", "deleted_at"], name: "index_locks_on_resource_id_and_resource_type_and_deleted_at", unique: true, length: { resource_type: 40 }
   end
 
-  create_table "new_relic_applications", id: :integer do |t|
-    t.string "name"
-    t.integer "stage_id"
-    t.index ["stage_id", "name"], name: "index_new_relic_applications_on_stage_id_and_name", unique: true, length: { name: 191 }
-  end
-
   create_table "oauth_access_grants", id: :integer do |t|
     t.integer "resource_owner_id", null: false
     t.integer "application_id", null: false
@@ -451,10 +414,8 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.string "dockerfiles"
     t.boolean "build_with_gcb", default: false, null: false
     t.boolean "show_gcr_vulnerabilities", default: false, null: false
-    t.boolean "jenkins_status_checker", default: false, null: false
     t.integer "kubernetes_rollout_timeout"
     t.integer "kubernetes_namespace_id"
-    t.string "jira_issue_prefix"
     t.string "ignore_pending_checks"
     t.index ["build_command_id"], name: "index_projects_on_build_command_id"
     t.index ["kubernetes_namespace_id"], name: "index_projects_on_kubernetes_namespace_id"
@@ -470,26 +431,6 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.datetime "created_at"
     t.datetime "updated_at"
     t.index ["project_id", "number"], name: "index_releases_on_project_id_and_number", unique: true
-  end
-
-  create_table "rollbar_dashboards_settings" do |t|
-    t.string "base_url", null: false
-    t.string "read_token", null: false
-    t.bigint "project_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "account_and_project_name"
-    t.index ["project_id"], name: "index_rollbar_dashboards_settings_on_project_id"
-  end
-
-  create_table "rollbar_webhooks" do |t|
-    t.text "webhook_url", null: false
-    t.string "access_token", null: false
-    t.string "environment", null: false
-    t.integer "stage_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["stage_id"], name: "index_rollbar_webhooks_on_stage_id"
   end
 
   create_table "secret_sharing_grants" do |t|
@@ -513,15 +454,6 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.string "comment"
     t.timestamp "deprecated_at"
     t.index ["id"], name: "index_secrets_on_id", unique: true, length: 191
-  end
-
-  create_table "slack_identifiers", id: :integer do |t|
-    t.integer "user_id"
-    t.text "identifier", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["identifier"], name: "index_slack_identifiers_on_identifier", length: 12
-    t.index ["user_id"], name: "index_slack_identifiers_on_user_id", unique: true
   end
 
   create_table "slack_webhooks", id: :integer do |t|
@@ -561,19 +493,15 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.string "datadog_tags"
     t.boolean "update_github_pull_requests", default: false, null: false
     t.boolean "deploy_on_release", default: false, null: false
-    t.boolean "comment_on_zendesk_tickets", default: false, null: false
     t.boolean "production", default: false, null: false
     t.boolean "use_github_deployment_api", default: false, null: false
     t.string "permalink", null: false
     t.text "dashboard"
     t.boolean "email_committers_on_automated_deploy_failure", default: false, null: false
     t.string "static_emails_on_automated_deploy_failure"
-    t.string "jenkins_job_names"
-    t.string "next_stage_ids"
     t.boolean "no_code_deployed", default: false, null: false
     t.boolean "kubernetes", default: false, null: false
     t.boolean "is_template", default: false, null: false
-    t.boolean "notify_airbrake", default: false, null: false
     t.integer "template_stage_id"
     t.boolean "jenkins_email_committers", default: false, null: false
     t.boolean "run_in_parallel", default: false, null: false
@@ -583,17 +511,12 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.boolean "periodical_deploy", default: false, null: false
     t.boolean "builds_in_environment", default: false, null: false
     t.boolean "block_on_gcr_vulnerabilities", default: false, null: false
-    t.boolean "notify_assertible", default: false, null: false
     t.float "average_deploy_time"
-    t.string "prerequisite_stage_ids"
     t.string "default_reference"
-    t.string "aws_sts_iam_role_arn"
-    t.integer "aws_sts_iam_role_session_duration"
     t.boolean "full_checkout", default: false, null: false
     t.boolean "allow_redeploy_previous_when_failed", default: false, null: false
     t.string "github_pull_request_comment"
     t.boolean "kubernetes_sample_logs_on_success", default: false, null: false
-    t.string "jira_transition_id"
     t.boolean "kubernetes_hide_error_logs", default: false, null: false
     t.index ["project_id", "permalink"], name: "index_stages_on_project_id_and_permalink", unique: true, length: { permalink: 191 }
     t.index ["template_stage_id"], name: "index_stages_on_template_stage_id"
@@ -673,7 +596,6 @@ ActiveRecord::Schema[7.0].define(version: 2020_09_23_223936) do
     t.index ["stage_id", "branch"], name: "index_webhooks_on_stage_id_and_branch", length: { branch: 191 }
   end
 
-  add_foreign_key "deploys", "deploys", column: "triggering_deploy_id"
   add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_tokens", "oauth_applications", column: "application_id"
 end
