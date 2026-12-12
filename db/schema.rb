@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2020_09_23_223936) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_070000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -117,7 +117,6 @@ ActiveRecord::Schema[8.1].define(version: 2020_09_23_223936) do
     t.datetime "deleted_at", precision: nil
     t.boolean "release", default: false, null: false
     t.integer "project_id", null: false
-    t.boolean "kubernetes_rollback", default: true, null: false
     t.text "env_state"
     t.boolean "redeploy_previous_when_failed", default: false, null: false
     t.index ["deleted_at"], name: "index_deploys_on_deleted_at"
