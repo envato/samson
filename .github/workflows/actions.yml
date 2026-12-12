@@ -7,22 +7,48 @@ on:
   pull_request:
 
 jobs:
-  main:
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    env:
+      RAILS_ENV: test
+    steps:
+    - uses: actions/checkout@v7
+    - uses: ruby/setup-ruby@v1
+      with:
+        bundler-cache: true
+    - run: npm ci
+    # Each check runs even when an earlier one fails, so one run reports every failure.
+    - name: assets:precompile
+      if: ${{ !cancelled() }}
+      run: bundle exec rake assets:precompile
+    - name: brakeman
+      if: ${{ !cancelled() }}
+      run: bundle exec rake brakeman
+    - name: rubocop
+      if: ${{ !cancelled() }}
+      run: bundle exec rake rubocop
+    - name: flay
+      if: ${{ !cancelled() }}
+      run: bundle exec rake flay
+    - name: bundle_audit
+      if: ${{ !cancelled() }}
+      run: bundle exec rake bundle_audit
+
+  test:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     env:
       RAILS_ENV: test
       POSTGRES_PORT: 5432
       PGPASSWORD: postgres
+      DATABASE_URL: postgresql://postgres@127.0.0.1/samson_test
+      SILENCE_MIGRATIONS: 1
     services:
-      # Label used to access the service container
       postgres:
-        # Docker Hub image
         image: postgres
-        # Provide the password for postgres
         env:
           POSTGRES_PASSWORD: postgres
-        # Set health checks to wait until postgres has started
         ports:
           - 5432:5432
         options: >-
@@ -33,37 +59,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name:
-        - "assets:precompile"
-        - "brakeman"
-        - "rubocop"
-        - "flay"
-        - "bundle_audit"
-        run: ["bundle exec rake $NAME"]
         include:
         - name: test w/o plugins
-          run: |
-            export PLUGINS='' DATABASE_URL=postgresql://postgres@127.0.0.1/samson_test SILENCE_MIGRATIONS=1
-            bundle exec rake db:create test:migrate_without_plugins
+          run: PLUGINS='' bundle exec rake db:create test:migrate_without_plugins
         - name: test
-          run: |
-            export DATABASE_URL=postgresql://postgres@127.0.0.1/samson_test SILENCE_MIGRATIONS=1
-            bundle exec rake db:create db:migrate default
+          run: bundle exec rake db:create db:migrate default
     steps:
-    - uses: zendesk/checkout@v2
-    - uses: zendesk/setup-ruby@v1
-    - name: Vendor Cache
-      id: vendor-cache
-      uses: zendesk/cache@v2
+    - uses: actions/checkout@v7
+    - uses: ruby/setup-ruby@v1
       with:
-        path: vendor/bundle1
-        key: ${{ runner.os }}-gems-${{ hashFiles('**/Gemfile.lock') }}
-    - name: before_install
-      run: |
-        bundle config path vendor/bundle
-        bundle config set deployment 'true'
-        bundle install --jobs=3 --retry=3
-        npm ci
-    - env:
-        NAME: ${{ matrix.name }}
-      run: ${{ matrix.run }}
+        bundler-cache: true
+    - run: npm ci
+    - run: ${{ matrix.run }}
