@@ -3,7 +3,6 @@
 file = Rails.root.join('REVISION')
 SAMSON_VERSION =
   ENV['TAG'] ||
-  ENV['HEROKU_SLUG_COMMIT'] || # heroku labs:enable runtime-dyno-metadata
   (File.exist?(file) && File.read(file).chomp) || # local file
   `git describe --tags --exact-match HEAD 2>/dev/null`.chomp.presence # local git
 
