@@ -36,7 +36,6 @@
 
   <%= form.input :no_reference_selection, as: :check_box, label: "Disable reference selection", help: no_ref_label %>
 
-  <%= form.input :full_checkout, as: :check_box, label: "Use a full checkout", help: "Samson usually uses a worktree which is a lot faster, pick this option if you want to switch branches during deploy." %>
 
   <% if interval = Samson::Periodical.interval(:periodical_deploy) %>
     <% next_execution_in = Samson::Periodical.next_execution_in(:periodical_deploy) %>

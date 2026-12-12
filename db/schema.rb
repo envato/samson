@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -378,7 +378,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
     t.boolean "builds_in_environment", default: false, null: false
     t.float "average_deploy_time"
     t.string "default_reference"
-    t.boolean "full_checkout", default: false, null: false
     t.boolean "allow_redeploy_previous_when_failed", default: false, null: false
     t.string "github_pull_request_comment"
     t.index ["project_id", "permalink"], name: "index_stages_on_project_id_and_permalink", unique: true

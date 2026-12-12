@@ -33,7 +33,6 @@ class JobExecution
 
     # own instance so this job's mirror state and command output are its own
     @repository = @job.project.build_repository(executor: @executor)
-    @repository.full_checkout = true if @stage&.full_checkout
   end
 
   def perform
@@ -263,14 +262,11 @@ class JobExecution
     @build_finder ||= Samson::BuildFinder.new(@output, @job, @reference)
   end
 
-  # TODO: @repository.checkout_workspace should manage the tempdir and prune after
+  # TODO: @repository.checkout_workspace should manage the tempdir
   def make_tempdir
     dir = Dir.mktmpdir("samson-#{@job.project.permalink}-#{@job.id}")
     yield dir
   ensure
-    if dir
-      FileUtils.rm_rf dir # mktmpdir with block often raised errors when tempfolder got removed early
-      @repository.prune_worktree
-    end
+    FileUtils.rm_rf dir if dir # mktmpdir with block often raised errors when tempfolder got removed early
   end
 end

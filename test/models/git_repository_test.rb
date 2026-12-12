@@ -94,7 +94,7 @@ describe GitRepository do
       public = file.split(/^  private$/).first
       methods = public.scan(/^  def ([a-z_?!]+)(.*?)^  end/m)
       methods.size.must_be :>, 5 # making sure the logic is sound
-      methods.delete_if { |method, _| ["update_mirror", "prune_worktree"].include?(method) }
+      methods.delete_if { |method, _| method == "update_mirror" }
       methods.each do |name, body|
         next if ["initialize", "repo_cache_dir", "clean!", "valid_url?"].include?(name)
         body.must_include "ensure_mirror_current", "Expected #{name} to update the repo with ensure_mirror_current"
@@ -271,26 +271,20 @@ describe GitRepository do
       end
     end
 
-    [true, false].each do |full_checkout|
-      describe "with full_checkout #{full_checkout}" do
-        before { repository.full_checkout = full_checkout }
+    it 'creates a repository' do
+      Dir.mktmpdir do |temp_dir|
+        assert repository.checkout_workspace(temp_dir, 'test_user/test_branch')
+        Dir.chdir(temp_dir) { current_branch.must_equal('test_user/test_branch') }
+      end
+    end
 
-        it 'creates a repository' do
-          Dir.mktmpdir do |temp_dir|
-            assert repository.checkout_workspace(temp_dir, 'test_user/test_branch')
-            Dir.chdir(temp_dir) { current_branch.must_equal('test_user/test_branch') }
-          end
-        end
-
-        it 'checks out submodules' do
-          skip "Somehow broken on CI" if ENV["CI"]
-          add_submodule_to_repo
-          Dir.mktmpdir do |temp_dir|
-            assert repository.checkout_workspace(temp_dir, 'master')
-            Dir.exist?("#{temp_dir}/submodule").must_equal true
-            File.read("#{temp_dir}/submodule/bar").must_equal "banana\n"
-          end
-        end
+    it 'checks out submodules' do
+      skip "Somehow broken on CI" if ENV["CI"]
+      add_submodule_to_repo
+      Dir.mktmpdir do |temp_dir|
+        assert repository.checkout_workspace(temp_dir, 'master')
+        Dir.exist?("#{temp_dir}/submodule").must_equal true
+        File.read("#{temp_dir}/submodule/bar").must_equal "banana\n"
       end
     end
   end
@@ -468,18 +462,6 @@ describe GitRepository do
     it "ignores monkey-patching" do
       MultiLock.expects(:lock).yields
       call.must_equal callsite
-    end
-  end
-
-  describe "#prune_worktree" do
-    it "silently prunes" do
-      create_repo_without_tags
-      Dir.mktmpdir do |dir|
-        repository.checkout_workspace dir, 'master'
-      end
-      repository.prune_worktree
-      `cd #{repository.repo_cache_dir} && git worktree list`.split("\n").size.must_equal 1
-      repository.executor.output.string.wont_include "prune"
     end
   end
 
