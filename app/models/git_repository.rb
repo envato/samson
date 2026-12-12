@@ -89,7 +89,7 @@ class GitRepository
   # sets @mirror_current only on success, so a failed update is retried by the next call
   # @return [true, false]
   def update_mirror
-    updated = exclusive { (mirrored? ? update! : clone!) }
+    updated = exclusive { mirrored? ? update! : clone! }
     @mirror_current = true if updated
     updated
   end

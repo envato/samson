@@ -95,8 +95,8 @@ class OutboundWebhook < ActiveRecord::Base
 
   def connection
     Faraday.new(ssl: {verify: !insecure}) do |connection|
-      connection.request  :url_encoded
-      connection.adapter  Faraday.default_adapter
+      connection.request :url_encoded
+      connection.adapter Faraday.default_adapter
 
       case auth_type
       when "None" # noop

@@ -55,9 +55,11 @@ module Samson
           secret.save
         end
 
+        # rubocop:disable Rails/Delegate -- delegate looks Secret up from the singleton class and cannot find it
         def delete(id)
           Secret.delete(id)
         end
+        # rubocop:enable Rails/Delegate
 
         def ids
           Secret.order(:id).pluck(:id)

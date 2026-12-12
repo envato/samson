@@ -17,7 +17,7 @@ require 'rails/test_unit/railtie'
 
 require 'sprockets/railtie'
 
-abort "Do not run server with PRECOMPILE env var set" if ENV["SERVER_MODE"] && ENV["PRECOMPILE"]
+abort "Do not run server with PRECOMPILE env var set" if ENV["SERVER_MODE"] && ENV["PRECOMPILE"] # rubocop:disable Rails/Exit
 
 begin
   require 'pry-rails'

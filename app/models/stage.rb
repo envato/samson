@@ -155,7 +155,7 @@ class Stage < ActiveRecord::Base
     commands.map(&:command).join("\n")
   end
 
-  def destroy # rubocop:disable Rails/ActiveRecordOverride try using before_destroy or document why we need it
+  def destroy # rubocop:disable Rails/ActiveRecordOverride -- try using before_destroy or document why we need it
     mark_for_destruction
     super
   end

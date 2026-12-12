@@ -16,7 +16,9 @@ if !Rails.env.test? && !ENV['PRECOMPILE'] && ENV['DOCKER_FEATURE']
       Integer(`docker info`[/Server Version: (\d+)/, 1])
     end
     if local < min_version || server < min_version
+      # rubocop:disable Rails/Exit -- stops boot; the rescue below would swallow an exception
       abort "Expected docker version to be >= #{min_version}, found client: #{local} server: #{server}"
+      # rubocop:enable Rails/Exit
     end
   rescue
     Rails.logger.warn "Unable to verify local docker!"

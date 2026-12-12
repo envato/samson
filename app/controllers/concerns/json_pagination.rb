@@ -20,8 +20,8 @@ module JsonPagination
     paging[:first] = 1          unless pagy.page == 1
     paging[:last] = pagy.pages  unless pagy.page == pagy.pages
 
-    paging[:prev] = pagy.prev   unless pagy.prev.nil?
-    paging[:next] = pagy.next   unless pagy.next.nil?
+    paging[:prev] = pagy.prev unless pagy.prev.nil?
+    paging[:next] = pagy.next unless pagy.next.nil?
     paging
   end
 
