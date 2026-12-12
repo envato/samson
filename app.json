@@ -45,10 +45,6 @@
       "description": "Fill in to use google auth",
       "required": false
     },
-    "BUNDLE_WITHOUT": {
-      "description": "Groups to ignore when bundling",
-      "value": "mysql2:sqlite"
-    },
     "DEPLOY_TASKS": {
       "description": "Rake tasks to run after deploying",
       "value": "db:migrate"

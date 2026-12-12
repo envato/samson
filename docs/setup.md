@@ -21,9 +21,9 @@ When running on neither localhost nor `192.168.42.45` create your own credential
 Complicated to start, but easy to develop from.
 
 ```bash
-# install the database you want to use, samson needs mysql, postgresql, or sqlite
-sudo apt-get install mysql-dev pg-dev nodejs
-brew install postgresql sqlite mysql nodejs
+# samson needs postgresql
+sudo apt-get install postgresql libpq-dev nodejs
+brew install postgresql nodejs
 
 bin/setup # Run the setup script to use the test credentials.
 ./bin/rails s
@@ -54,8 +54,7 @@ Otherwise when creating a new project you may get the error "<Repository URL> is
 
 ### Database
 
-For very small deployments, SQLite is sufficient, however you may want to leverage MySQL or PostgreSQL.
-Set up a production block in database.yml with the settings to connect to your DB then run `RAILS_ENV=production bundle exec rake db:setup`
+Samson uses PostgreSQL. Set up a production block in database.yml with the settings to connect to your DB then run `RAILS_ENV=production bundle exec rake db:setup`
 
 ### Webserver
 

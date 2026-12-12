@@ -15,7 +15,7 @@ Samson will:
 
 #### Requirements
 
-* MySQL, Postgresql, or SQLite
+* PostgreSQL
 * Ruby (see .ruby-version)
 * Git (>= 1.7.2)
 

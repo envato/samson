@@ -5,9 +5,7 @@ RUN \
   apt-get update && \
   apt-get install -y --no-install-recommends \
     build-essential \
-    default-libmysqlclient-dev \
     libpq-dev \
-    libsqlite3-dev \
     wget \
     apt-transport-https \
     git \
