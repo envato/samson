@@ -106,7 +106,7 @@ ActiveSupport::Notifications.subscribe("process_action.action_controller") do |_
   Samson.statsd.increment "web.request.status.#{status}", tags: tags
 end
 
-# test: enable local exception backend (ex: plugins/samson_airbrake/config/initializers/airbrake.rb)
+# test: enable local exception backend (ex: plugins/rollbar/config/initializers/rollbar.rb)
 # will also report for errors ignored by config/initializers/ignored_errors.rb
 Samson::Hooks.callback(:ignore_error) do |error_class_name|
   Samson.statsd.increment "errors.count", tags: ["class:#{error_class_name}"]

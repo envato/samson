@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require_relative '../test_helper'
 
-SingleCov.covered! uncovered: 7
+SingleCov.covered! uncovered: 6
 
 describe MassRolloutsController do
   def create_stages
@@ -237,14 +237,6 @@ describe MassRolloutsController do
         refute_empty deploy_group.stages.where(project: template_stage.project)
       end
 
-      it 'adds the new stage to the end of the deploy pipeline' do
-        post :create, params: {deploy_group_id: deploy_group}
-
-        # the new stage is at the end of the pipeline
-        stage = deploy_group.stages.last
-        template_stage.next_stage_ids.must_equal([stage.id])
-      end
-
       it 'creates deploy group roles for new kubernetes stages' do
         Kubernetes::ClusterDeployGroup.any_instance.stubs(:validate_namespace_exists)
         Kubernetes::Role.stubs(:seed!)
@@ -358,14 +350,6 @@ describe MassRolloutsController do
           post :merge, params: {deploy_group_id: deploy_group}
 
           refute flash.alert
-        end
-
-        it "removes the next_stage_id" do
-          assert template_stage.reload.next_stage_ids.include?(stage.id)
-
-          post :merge, params: {deploy_group_id: deploy_group}
-
-          refute template_stage.reload.next_stage_ids.include?(stage.id)
         end
 
         it "adds the deploy group to the template stage" do

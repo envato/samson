@@ -19,7 +19,7 @@ describe "db" do
   end
 
   it "produces the current schema from checked in migrations" do
-    # Loading all tasks here results in a circular import due to Sentry::Tasks. Only loading the necessary task.
+    require 'rake' # the task DSL that dump.rake uses
     load File.join(Rails.root, 'lib', 'tasks', 'dump.rake')
     Rake::Task["db:schema:dump"].execute
     if ActiveRecord::Base.connection.adapter_name.match?(/mysql/i)

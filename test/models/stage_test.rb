@@ -85,16 +85,6 @@ describe Stage do
       stage2.reload.order.must_equal 1
       stage3.reload.order.must_equal 0
     end
-
-    it 'succeeds even if a stages points to a deleted stage' do
-      stage3.soft_delete!(validate: false)
-      stage1.update! next_stage_ids: [stage3.id]
-
-      Stage.reset_order [stage2.id, stage1.id]
-
-      stage1.reload.order.must_equal 1
-      stage2.reload.order.must_equal 0
-    end
   end
 
   describe '#last_deploy' do
@@ -302,13 +292,8 @@ describe Stage do
     end
 
     it "copies associations" do
-      stage.flowdock_flows = [FlowdockFlow.new(name: "test", token: "abcxyz", stage_id: subject.id)]
-      cloned.flowdock_flows.size.must_equal 1
-    end
-
-    it "does not copy deploy pipeline since that would result in duplicate deploys" do
-      stage.next_stage_ids = [stages(:test_production).id]
-      cloned.next_stage_ids.must_equal []
+      stage.slack_webhooks = [SlackWebhook.new(webhook_url: "http://example.com", on_deploy_success: true)]
+      cloned.slack_webhooks.size.must_equal 1
     end
   end
 
