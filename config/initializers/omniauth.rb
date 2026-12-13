@@ -47,13 +47,4 @@ Rails.application.config.middleware.use OmniAuth::Builder do
       }
     )
   end
-
-  if Rails.application.config.samson.auth.bitbucket
-    require 'omniauth-atlassian-bitbucket'
-    provider(
-      :bitbucket,
-      ENV.fetch('BITBUCKET_KEY'),
-      ENV.fetch('BITBUCKET_SECRET')
-    )
-  end
 end
