@@ -51,7 +51,6 @@ gem 'hashdiff'
 gem 'diffy'
 gem 'large_object_store'
 gem 'parallel'
-gem 'stackprof'
 gem 'net-smtp'
 gem 'net-pop'
 gem 'net-imap'
@@ -81,10 +80,6 @@ group :debugging do
   gem 'pry-rails'
   gem 'pry-rescue'
   gem 'pry-stack_explorer'
-end
-
-group :development, :staging do
-  gem 'rack-mini-profiler'
 end
 
 group :development, :test do
