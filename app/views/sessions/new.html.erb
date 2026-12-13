@@ -7,7 +7,7 @@
       Please configure them via the AUTH_* environment variables as documented in
       <%= link_to '.env.example', 'https://github.com/zendesk/samson/blob/master/.env.example' %>.
     <% else %>
-      <% ['Github', 'Gitlab'].each do |provider| %>
+      <% ['Github'].each do |provider| %>
         <% if Rails.application.config.samson.auth.public_send(provider.downcase) %>
           <%= link_to omniauth_path(provider.downcase.to_sym), class: "action #{provider.downcase}", method: :post do %>
             <%= image_tag image_url("#{provider.downcase}.png") %> Login with <%= provider %>

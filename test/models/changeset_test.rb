@@ -72,7 +72,6 @@ describe Changeset do
 
     it "creates a null compare for local projects" do
       project.stubs(:github?)
-      project.stubs(:gitlab?)
       comparison = Changeset.new(project, "a", "b").comparison
       comparison.class.must_equal Changeset::NullComparison
     end

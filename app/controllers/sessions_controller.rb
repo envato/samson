@@ -13,11 +13,6 @@ class SessionsController < ApplicationController
     login(role_id: custom_role_or_default(role_id), github_username: github_authorization.login)
   end
 
-  def gitlab
-    return show_login_restriction unless allowed_to_login
-    login(role_id: custom_role_or_default(Role::VIEWER.id))
-  end
-
   def failure
     flash[:alert] = "Could not log you in."
     redirect_to root_path
@@ -35,24 +30,13 @@ class SessionsController < ApplicationController
   def show_login_restriction
     logout!
 
-    flash[:alert] = "Only #{restricted_email_domain} users are allowed to login"
+    organization = Rails.application.config.samson.github.organization
+    flash[:alert] = "Only members of the #{organization} GitHub organization are allowed to login"
     render :new
-  end
-
-  def allowed_to_login
-    return false if request.env["omniauth.auth"].nil?
-    if restricted_email_domain
-      return request.env["omniauth.auth"]["info"]["email"].end_with?("@#{restricted_email_domain}")
-    end
-    true
   end
 
   def auth_hash
     request.env['omniauth.auth']
-  end
-
-  def restricted_email_domain
-    ENV["EMAIL_DOMAIN"]
   end
 
   def strategy

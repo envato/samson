@@ -25,11 +25,6 @@ rescue LoadError
   # ignore if pry-rails is not included in bundle
 end
 
-if (google_domain = ENV["GOOGLE_DOMAIN"]) && !ENV['EMAIL_DOMAIN']
-  Rails.logger.warn "Stop using deprecated GOOGLE_DOMAIN"
-  ENV["EMAIL_DOMAIN"] = google_domain.sub('@', '')
-end
-
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
 # Bundler.require(*Rails.groups)
@@ -135,12 +130,8 @@ module Samson
     config.samson.github.web_url = ApplicationConfiguration.deprecated_url("GITHUB_WEB_URL") || 'https://github.com'
     config.samson.github.api_url = ApplicationConfiguration.deprecated_url("GITHUB_API_URL") || 'https://api.github.com'
 
-    config.samson.gitlab = ActiveSupport::OrderedOptions.new
-    config.samson.gitlab.web_url = ApplicationConfiguration.deprecated_url("GITLAB_URL") || 'https://gitlab.com'
-
     config.samson.auth = ActiveSupport::OrderedOptions.new
     config.samson.auth.github = Samson::EnvCheck.set?("AUTH_GITHUB")
-    config.samson.auth.gitlab = Samson::EnvCheck.set?("AUTH_GITLAB")
 
     config.samson.uri = URI(ENV["DEFAULT_URL"] || 'http://localhost:3000')
 
