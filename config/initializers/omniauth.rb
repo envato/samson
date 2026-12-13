@@ -21,19 +21,6 @@ Rails.application.config.middleware.use OmniAuth::Builder do
     )
   end
 
-  if Rails.application.config.samson.auth.google
-    require 'omniauth-google-oauth2'
-    provider(
-      OmniAuth::Strategies::GoogleOauth2,
-      ENV.fetch("GOOGLE_CLIENT_ID"),
-      ENV.fetch("GOOGLE_CLIENT_SECRET"),
-      name:   "google",
-      scope:  "email,profile",
-      prompt: "select_account",
-      hd: ENV['EMAIL_DOMAIN']
-    )
-  end
-
   if Rails.application.config.samson.auth.gitlab
     require 'omniauth-gitlab'
     provider(

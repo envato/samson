@@ -13,11 +13,6 @@ class SessionsController < ApplicationController
     login(role_id: custom_role_or_default(role_id), github_username: github_authorization.login)
   end
 
-  def google
-    return show_login_restriction unless allowed_to_login
-    login(role_id: custom_role_or_default(Role::VIEWER.id))
-  end
-
   def gitlab
     return show_login_restriction unless allowed_to_login
     login(role_id: custom_role_or_default(Role::VIEWER.id))
