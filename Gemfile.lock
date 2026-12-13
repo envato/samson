@@ -93,7 +93,6 @@ GEM
       version_gem (~> 1.1, >= 1.1.16)
     autoprefixer-rails (9.8.6.5)
       execjs
-    awesome_print (1.9.2)
     aws-eventstream (1.4.1)
     aws-partitions (1.1320.0)
     aws-sdk-core (3.275.0)
@@ -165,9 +164,6 @@ GEM
       faraday (>= 0.8)
     faraday-net_http (3.5.0)
       net-http (~> 0.5)
-    faraday-net_http_persistent (2.3.1)
-      faraday (~> 2.5)
-      net-http-persistent (>= 4.0.4, < 5)
     faraday-retry (2.4.0)
       faraday (~> 2.0)
     ffi (1.17.4)
@@ -245,8 +241,6 @@ GEM
     net-http (0.11.0)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
-    net-http-persistent (4.0.8)
-      connection_pool (>= 2.2.4, < 4)
     net-imap (0.6.9)
       date
       net-protocol
@@ -476,9 +470,8 @@ DEPENDENCIES
   ansible
   attr_encrypted
   audited
-  awesome_print
   bootsnap
-  bootstrap-sass (>= 3.4.1)
+  bootstrap-sass
   bootstrap3-datetimepicker-rails
   brakeman
   bundler-audit
@@ -488,33 +481,26 @@ DEPENDENCIES
   csv
   diffy
   dogstatsd-ruby
-  doorkeeper (~> 5.9.1)
+  doorkeeper
   dotenv
-  faraday (~> 2.7)
+  faraday
   faraday-http-cache
-  faraday-net_http_persistent (~> 2.0)
   faraday-retry
   flay
   forking_test_runner
   goldiloader
-  hashdiff
   large_object_store
   lograge
   logstash-event
-  mail (~> 2.9.1)
+  mail
   marco-polo
   maxitest
   mocha
   momentjs-rails
-  net-http-persistent
-  net-imap
-  net-pop
-  net-smtp
-  oauth2 (~> 2.1)
+  oauth2
   octokit
-  omniauth (~> 2.0)
+  omniauth
   omniauth-github
-  omniauth-oauth2
   omniauth-rails_csrf_protection
   ostruct
   pagy
@@ -562,7 +548,6 @@ CHECKSUMS
   audited (5.8.0) sha256=35cd63f9ee1eb2a1f773e7abf5915bb4e870b6338173e27c31e0e604e353f371
   auth-sanitizer (0.2.5) sha256=eec0f5ee354931a1431be6f7025bc38d03db1731a2185726cbe6248e49bee177
   autoprefixer-rails (9.8.6.5) sha256=15b036f5fac8d1b0439bec7881cf1322ba86474c81d93e02be42741b476770ea
-  awesome_print (1.9.2) sha256=e99b32b704acff16d768b3468680793ced40bfdc4537eb07e06a4be11133786e
   aws-eventstream (1.4.1) sha256=ceb6a99c61df4bb00344e54aed0351574beca24f87a0d1487d1d2ed80929ce96
   aws-partitions (1.1320.0) sha256=dcb9ab51367b2a6147d0389f591bd274843a355264666c27328b62a1f2eaf0a5
   aws-sdk-core (3.275.0) sha256=bed4b48407a74887253b860d4878e6e51b3af577d4d57152b19a9115c8991314
@@ -603,7 +588,6 @@ CHECKSUMS
   faraday (2.16.0) sha256=61129eff2d33a61d95d659de0abc553f53a9b9cca876495498a8b1ed711666a6
   faraday-http-cache (3.0.1) sha256=fb8eb72f65a775a162bbe2eee552f29c90d433e70b935d0d3bca240d6d761450
   faraday-net_http (3.5.0) sha256=2e7094c34e38754ee048cc3df47376f8657005d9375f8473bce1c3b526a22e36
-  faraday-net_http_persistent (2.3.1) sha256=23ffba37d6a27807a10f033d01918ec958aa73fa6ff0fccfbcd5ce2d2e68fca3
   faraday-retry (2.4.0) sha256=7b79c48fb7e56526faf247b12d94a680071ff40c9fda7cf1ec1549439ad11ebe
   ffi (1.17.4) sha256=bcd1642e06f0d16fc9e09ac6d49c3a7298b9789bcb58127302f934e437d60acf
   ffi (1.17.4-aarch64-linux-gnu) sha256=b208f06f91ffd8f5e1193da3cae3d2ccfc27fc36fba577baf698d26d91c080df
@@ -642,7 +626,6 @@ CHECKSUMS
   msgpack (1.8.7) sha256=dfefec761b5f9047e6e8d95d2c7f8af4b3725d984a01942adc533aa819a2df33
   multi_xml (0.9.1) sha256=7ce766b59c17241ed62976caeae1fae9b2431b263398c35396239a68c4a64e57
   net-http (0.11.0) sha256=852c8f8f52c1d97923d49b773355d84fb2b8fb5122f0598181c1e5efec00ccbf
-  net-http-persistent (4.0.8) sha256=ef3de8319d691537b329053fae3a33195f8b070bbbfae8bf1a58c796081960e6
   net-imap (0.6.9) sha256=1972c1ea679fd01b6fe340163ddfb5706ea75f57e3c7f207b94d6c3cf00950bc
   net-pop (0.1.2) sha256=848b4e982013c15b2f0382792268763b748cce91c9e91e36b0f27ed26420dff3
   net-protocol (0.4.0) sha256=f9f90c8c6f64794a45160bf422177a336db12809de3beeeaa26b88fcd2e8c853
