@@ -19,12 +19,5 @@
     "typeahead.js": "0.11.1",
     "underscore": "1.13.8",
     "x-editable": "1.5.1"
-  },
-  "devDependencies": {
-    "jshint": "~2.13.6"
-  },
-  "scripts": {
-    "jshint": "./node_modules/.bin/jshint app/assets/javascripts/*",
-    "jshint:plugins": "./node_modules/.bin/jshint plugins/*/app/assets/javascripts/*"
   }
 }
