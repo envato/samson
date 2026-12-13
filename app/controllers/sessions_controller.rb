@@ -23,11 +23,6 @@ class SessionsController < ApplicationController
     login(role_id: custom_role_or_default(Role::VIEWER.id))
   end
 
-  def bitbucket
-    return show_login_restriction unless allowed_to_login
-    login(role_id: custom_role_or_default(Role::VIEWER.id))
-  end
-
   def failure
     flash[:alert] = "Could not log you in."
     redirect_to root_path
