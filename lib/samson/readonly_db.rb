@@ -43,7 +43,6 @@ module Samson
       end
 
       # TODO: modify normal prompt when marco-polo is not enabled
-      # TODO: pry support
       def update_prompt
         return unless defined?(IRB) # uncovered
         return unless prompt = IRB.conf.dig(:PROMPT, :RAILS_ENV)
