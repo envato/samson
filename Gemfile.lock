@@ -311,7 +311,7 @@ GEM
     ostruct (0.6.3)
     pagy (4.11.0)
     parallel (1.28.0)
-    parallel_tests (4.10.1)
+    parallel_tests (5.9.0)
       parallel
     parser (3.3.14.0)
       ast (~> 2.4.1)
@@ -684,7 +684,7 @@ CHECKSUMS
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
   pagy (4.11.0) sha256=9c251e3a9d0ce568f763fafba594629ec508aa685e5f06cd448d1e792b251f04
   parallel (1.28.0) sha256=33e6de1484baf2524792d178b0913fc8eb94c628d6cfe45599ad4458c638c970
-  parallel_tests (4.10.1) sha256=df05458c691462b210f7a41fc2651d4e4e8a881e8190e6d1e122c92c07735d70
+  parallel_tests (5.9.0) sha256=593169873cfeefe54f233103238cb3b078320e6eac0155d0f1107b39233f98f8
   parser (3.3.14.0) sha256=62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f
   path_expander (2.0.1) sha256=2de201164bff4719cc4d0b3767286e9977cc832a59c4d70abab571ec86cb41e4
   pg (1.7.0) sha256=f7b536501284e883d4c9ef86dbde0313063e4aaafc23575b0017b0d572a26afb
