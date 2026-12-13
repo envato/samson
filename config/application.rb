@@ -140,7 +140,6 @@ module Samson
 
     config.samson.auth = ActiveSupport::OrderedOptions.new
     config.samson.auth.github = Samson::EnvCheck.set?("AUTH_GITHUB")
-    config.samson.auth.google = Samson::EnvCheck.set?("AUTH_GOOGLE")
     config.samson.auth.gitlab = Samson::EnvCheck.set?("AUTH_GITLAB")
 
     config.samson.uri = URI(ENV["DEFAULT_URL"] || 'http://localhost:3000')
