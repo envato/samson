@@ -141,7 +141,6 @@ Samson::Application.routes.draw do
 
   get '/auth/github/callback', to: 'sessions#github'
   get '/auth/google/callback', to: 'sessions#google'
-  post '/auth/ldap/callback', to: 'sessions#ldap'
   get '/auth/gitlab/callback', to: 'sessions#gitlab'
   get '/auth/bitbucket/callback', to: 'sessions#bitbucket'
   get '/auth/failure', to: 'sessions#failure'

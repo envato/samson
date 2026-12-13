@@ -31,7 +31,6 @@ gem 'omniauth', '~>2.0'
 gem 'omniauth-oauth2'
 gem 'omniauth-github', git: "https://github.com/omniauth/omniauth-github.git" # needs >1.3.0
 gem 'omniauth-google-oauth2'
-gem 'omniauth-ldap', '~> 2.3'
 gem 'omniauth-gitlab'
 gem 'omniauth-atlassian-bitbucket'
 gem 'omniauth-rails_csrf_protection' # remove once https://github.com/omniauth/omniauth/pull/809 is resolved
@@ -60,6 +59,7 @@ gem 'stackprof'
 gem 'net-smtp'
 gem 'net-pop'
 gem 'net-imap'
+gem 'ostruct'
 
 # treat included plugins like gems
 # listed one by one because Dependabot cannot parse a dynamic gemspec path

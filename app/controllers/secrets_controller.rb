@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+require 'ostruct'
+
 class SecretsController < ApplicationController
   UPDATEDABLE_ATTRIBUTES = [:value, :visible, :deprecated_at, :comment].freeze
 

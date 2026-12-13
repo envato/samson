@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require_relative '../test_helper'
 
-SingleCov.covered! uncovered: 2
+SingleCov.covered! uncovered: 1
 
 describe SessionsController do
   describe "#new" do
@@ -277,102 +277,6 @@ describe SessionsController do
     end
   end
 
-  describe "#ldap" do
-    let(:env) { {} }
-    let(:uid) { '123' }
-    let(:user) { users(:viewer) }
-    let(:strategy) { stub(name: 'ldap') }
-    let(:auth_hash) do
-      Hashie::Mash.new(
-        provider: 'ldap',
-        uid: uid,
-        info: Hashie::Mash.new(
-          name: user.name,
-          email: user.email
-        ),
-        extra: Hashie::Mash.new(
-          raw_info: Hashie::Mash.new(
-            sAMAccountName: [user.email]
-          )
-        )
-      )
-    end
-
-    before do
-      @request.env.merge!(env)
-      @request.env['omniauth.auth'] = auth_hash
-      @request.env['omniauth.strategy'] = strategy
-      user.update_column(:external_id, "#{strategy.name}-123")
-    end
-
-    describe 'without email restriction' do
-      let(:env_vars) { {} }
-
-      before do
-        @controller.stubs(:restricted_email_domain).returns(nil)
-        with_env(env_vars) do
-          post :ldap
-        end
-      end
-
-      it 'logs the user in' do
-        @controller.send(:current_user).must_equal(user)
-      end
-
-      it 'redirects to the root path' do
-        assert_redirected_to root_path
-      end
-
-      describe 'with default role' do
-        let(:uid) { '321' } # force new user
-        let(:env_vars) { {DEFAULT_USER_ROLE: '2'} }
-
-        it 'uses set default user' do
-          User.find_by(external_id: 'ldap-321').role_id.must_equal 2
-        end
-      end
-
-      describe 'with an origin' do
-        let(:env) { {'omniauth.origin' => '/hello'} }
-
-        it 'redirects to /hello' do
-          assert_redirected_to '/hello'
-        end
-      end
-    end
-
-    describe "with email restriction" do
-      before do
-        @controller.stubs(:restricted_email_domain).returns("@uniqlo.com")
-        post :ldap
-      end
-
-      it 'does not log the user in' do
-        @controller.send(:current_user).must_be_nil
-      end
-
-      it "renders" do
-        assert_template :new
-      end
-
-      it "sets a flash error" do
-        request.flash[:alert].wont_be_nil
-      end
-    end
-
-    describe 'with LDAP_UID as external_id' do
-      it 'logs the user in' do
-        Rails.application.config.samson.ldap.stubs(:uid).returns('sAMAccountName')
-        with_env AUTH_LDAP: 'true', USE_LDAP_UID_AS_EXTERNAL_ID: 'true' do
-          post :ldap
-          @controller.send(:current_user).external_id.must_equal(
-            "#{strategy.name}-#{auth_hash.extra.raw_info.sAMAccountName.first}"
-          )
-        end
-      end
-    end
-  end
-
   describe "#bitbucket" do
     let(:env) { {} }
     let(:uid) { '123' }
@@ -434,7 +338,7 @@ describe SessionsController do
     describe "with email restriction" do
       before do
         @controller.stubs(:restricted_email_domain).returns("@uniqlo.com")
-        post :ldap
+        post :bitbucket
       end
 
       it 'does not log the user in' do
