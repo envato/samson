@@ -70,15 +70,3 @@ For advanced features see the [Extra features page](extra_features.md).
 Needs to generate assets before running in production or it will show `not present in the asset pipeline` errors.
 
 `RAILS_ENV=production PRECOMPILE=1 PLUGINS=all bundle exec rake assets:precompile assets:clean[0] --trace`
-
-## Profiling
-
-Generate graphs via [stackprof](https://github.com/tmm1/stackprof) from development console, using the `PROFILE` mode.
-
-```
-rake assets:precompile
-PROFILE=1 rails c
-login User.first
-app.get '/' # warmup
-flamegraph(name: 'foo') { app.get '/' }
-```
