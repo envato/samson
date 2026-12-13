@@ -10,7 +10,6 @@ class Deploy < ActiveRecord::Base
   belongs_to :stage, touch: true, inverse_of: :deploys
   belongs_to :project, inverse_of: :deploys
   belongs_to :job, inverse_of: :deploy
-  belongs_to :buddy, -> { unscope(where: "deleted_at") }, class_name: 'User', optional: true, inverse_of: false
   has_many :deploy_builds, dependent: :destroy
   has_many :builds, through: :deploy_builds, inverse_of: :deploys
 
@@ -53,9 +52,9 @@ class Deploy < ActiveRecord::Base
     deploy_details = "#{short_reference} to#{project_name} #{stage&.name}"
     if ["cancelled", "cancelling"].include?(status)
       canceller_name = job.canceller&.name || "Samson"
-      "#{canceller_name} #{summary_action} #{job.user.name}'s deploy#{deploy_buddy} of #{deploy_details}"
+      "#{canceller_name} #{summary_action} #{job.user.name}'s deploy of #{deploy_details}"
     else
-      "#{job.user.name}#{deploy_buddy} #{summary_action} #{deploy_details}"
+      "#{job.user.name} #{summary_action} #{deploy_details}"
     end
   end
 
@@ -117,24 +116,6 @@ class Deploy < ActiveRecord::Base
     stage&.production?
   end
 
-  def buddy
-    super || NullUser.new(buddy_id) if buddy_id
-  end
-
-  # user clicked "Bypass" button to bypass deploy approval
-  def bypassed_approval?
-    stage.deploy_requires_approval? && buddy == user
-  end
-
-  def waiting_for_buddy?
-    pending? && stage.deploy_requires_approval? && !buddy
-  end
-
-  def confirm_buddy!(buddy)
-    update!(buddy: buddy, started_at: Time.now)
-    start
-  end
-
   def start_time
     started_at || created_at
   end
@@ -144,7 +125,7 @@ class Deploy < ActiveRecord::Base
   end
 
   def self.start_deploys_waiting_for_restart!
-    pending.reorder(nil).reject(&:waiting_for_buddy?).each do |deploy|
+    pending.reorder(nil).each do |deploy|
       deploy.touch # HACK: refresh is immediate with update
       deploy.send :start
     end
@@ -184,12 +165,6 @@ class Deploy < ActiveRecord::Base
     where("#{table_name}.id > ?", deploy.id)
   end
 
-  def self.expired
-    threshold = Samson::BuddyCheck.time_limit.ago
-    stale = where(buddy_id: nil).joins(:job).where(jobs: {status: 'pending'}).where("jobs.created_at < ?", threshold)
-    stale.select(&:waiting_for_buddy?)
-  end
-
   def self.for_user(user)
     joins(:job).where(jobs: {user: user})
   end
@@ -197,14 +172,6 @@ class Deploy < ActiveRecord::Base
   def self.last_deploys_for_projects
     deploy_ids = group(:project_id).reorder(Arel.sql("max(deploys.id)")).pluck(Arel.sql('max(deploys.id)'))
     where(id: deploy_ids) # extra select so we get all columns from the correct deploy without group functions
-  end
-
-  def buddy_name
-    user.id == buddy_id ? "bypassed" : buddy&.name
-  end
-
-  def buddy_email
-    user.id == buddy_id ? "bypassed" : buddy&.email
   end
 
   def url
@@ -218,7 +185,7 @@ class Deploy < ActiveRecord::Base
   def self.csv_header
     [
       "Deploy Number", "Project Name", "Deploy Summary", "Deploy Commit", "Deploy Status", "Deploy Updated",
-      "Deploy Created", "Deployer Name", "Deployer Email", "Buddy Name", "Buddy Email", "Stage Name",
+      "Deploy Created", "Deployer Name", "Deployer Email", "Stage Name",
       "Production Flag", "Code deployed", "Project Deleted On", "Deploy Groups"
     ]
   end
@@ -226,7 +193,7 @@ class Deploy < ActiveRecord::Base
   def csv_line
     [
       id, project.name, summary, commit, job.status, updated_at, start_time, user&.name, user&.email,
-      buddy_name, buddy_email, stage.name, production, !stage.no_code_deployed, project.deleted_at,
+      stage.name, production, !stage.no_code_deployed, project.deleted_at,
       stage.deploy_group_names.join('|')
     ]
   end
@@ -263,18 +230,6 @@ class Deploy < ActiveRecord::Base
       "contains at least one command using the $DEPLOY_GROUPS environment variable," \
       " but there are no Deploy Groups associated with this stage."
     )
-  end
-
-  def deploy_buddy
-    return unless stage.deploy_requires_approval?
-
-    if buddy.nil? && pending?
-      " (waiting for a buddy)"
-    elsif buddy.nil? || job.user_id == buddy_id
-      " (without a buddy)"
-    else
-      " (with #{buddy.name})"
-    end
   end
 
   def trim_reference

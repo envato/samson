@@ -13,7 +13,7 @@ describe Deploy do
   describe "#summary" do
     let!(:deploy) { create_deploy! }
 
-    it "shows no buddy" do
+    it "shows the deployer" do
       deploy.summary.must_equal "Deployer deployed baz to Staging"
     end
 
@@ -59,44 +59,6 @@ describe Deploy do
       deploy.job.canceller = users(:admin)
       deploy.summary.must_equal "Admin cancelled Deployer's deploy of baz to Staging"
     end
-
-    describe "when buddy was required" do
-      before { Stage.any_instance.stubs(:deploy_requires_approval?).returns true }
-
-      describe "with a buddy" do
-        before { deploy.update_column(:buddy_id, user2.id) }
-
-        it "shows the buddy" do
-          deploy.summary.must_equal "Deployer (with Admin) deployed baz to Staging"
-        end
-
-        it "shows soft delete buddy" do
-          deploy.buddy.soft_delete!(validate: false)
-          deploy.reload
-          deploy.summary.must_equal "Deployer (with Admin) deployed baz to Staging"
-        end
-
-        it "shows hard delete buddy" do
-          deploy.buddy.delete
-          deploy.reload
-          deploy.summary.must_equal "Deployer (with Deleted User) deployed baz to Staging"
-        end
-      end
-
-      it "shows waiting when deploy is pending" do
-        deploy.job.status = 'pending'
-        deploy.summary.must_equal "Deployer (waiting for a buddy) is about to deploy baz to Staging"
-      end
-
-      it "shows that there was no buddy" do
-        deploy.summary.must_equal "Deployer (without a buddy) deployed baz to Staging"
-      end
-
-      it "shows that there was no buddy when skipping" do
-        deploy.buddy = user
-        deploy.summary.must_equal "Deployer (without a buddy) deployed baz to Staging"
-      end
-    end
   end
 
   describe "#summary_for_timeline" do
@@ -137,41 +99,6 @@ describe Deploy do
     it "falls back to deploys reference" do
       deploy.job.commit = nil
       deploy.commit.must_equal "staging"
-    end
-  end
-
-  describe "#buddy_name and #buddy_email" do
-    before { @deploy = create_deploy! }
-
-    describe "no buddy present" do
-      it "returns no email or name" do
-        @deploy.stubs(:buddy).returns(nil)
-        @deploy.buddy_name.must_be_nil
-        @deploy.buddy_email.must_be_nil
-      end
-    end
-
-    describe "buddy present" do
-      it "returns 'bypassed' when bypassed" do
-        @deploy.update(buddy: user)
-        @deploy.buddy_name.must_equal "bypassed"
-        @deploy.buddy_email.must_equal "bypassed"
-      end
-
-      it "returns the name and email of the buddy when not bypassed" do
-        other_user = users(:deployer_buddy)
-        @deploy.stubs(:buddy).returns(other_user)
-        @deploy.buddy_name.must_equal other_user.name
-        @deploy.buddy_email.must_equal other_user.email
-      end
-
-      it "returns the name and email of the deleted buddy when not bypassed" do
-        other_user = users(:deployer_buddy)
-        @deploy.stubs(:buddy).returns(other_user)
-        users(:deployer_buddy).delete
-        @deploy.buddy_name.must_equal other_user.name
-        @deploy.buddy_email.must_equal other_user.email
-      end
     end
   end
 
@@ -236,63 +163,6 @@ describe Deploy do
     end
   end
 
-  describe "#bypassed_approval?" do
-    before do
-      deploy.buddy = deploy.user
-      deploy.stage.expects(:deploy_requires_approval?).returns true
-    end
-
-    it "is bypassed when the user hits the bypass button" do
-      deploy.bypassed_approval?.must_equal true
-    end
-
-    it "is not bypassed when the user did not bypass" do
-      deploy.buddy = users(:viewer)
-      deploy.bypassed_approval?.must_equal false
-    end
-
-    it "does not require bypassed_approval" do
-      deploy.stage.unstub(:deploy_requires_approval?)
-      deploy.bypassed_approval?.must_equal false
-    end
-  end
-
-  describe "#waiting_for_buddy?" do
-    before do
-      deploy.stage.stubs(:deploy_requires_approval?).returns true
-      deploy.buddy = nil
-      deploy.job.status = 'pending'
-    end
-
-    it "waits for buddy" do
-      deploy.waiting_for_buddy?.must_equal true
-    end
-
-    it "does not wait for buddy when it does not require bypassed_approval" do
-      deploy.stage.unstub(:deploy_requires_approval?)
-      deploy.waiting_for_buddy?.must_equal false
-    end
-
-    it "does not wait for buddy when it is not pending" do
-      deploy.job.status = 'running'
-      deploy.waiting_for_buddy?.must_equal false
-    end
-
-    it "does not wait for buddy when it has a buddy" do
-      deploy.buddy = users(:viewer)
-      deploy.waiting_for_buddy?.must_equal false
-    end
-  end
-
-  describe "#confirm_buddy!" do
-    it "starts the deploy" do
-      DeployService.any_instance.expects(:confirm_deploy)
-      deploy.confirm_buddy!(users(:viewer))
-      deploy.buddy.must_equal users(:viewer)
-      assert deploy.start_time
-    end
-  end
-
   describe ".start_deploys_waiting_for_restart!" do
     before { deploy.job.update_column(:status, 'pending') }
 
@@ -302,12 +172,6 @@ describe Deploy do
       deploy.reload
       deploy.updated_at.must_be :>, 2.seconds.ago # did expire caches
       deploy.started_at.must_be :<, 1.year.ago # did not update started_at
-    end
-
-    it "does not start deploys waiting for buddy" do
-      Deploy.any_instance.expects(:waiting_for_buddy?).returns(true)
-      DeployService.any_instance.expects(:confirm_deploy).never
-      Deploy.start_deploys_waiting_for_restart!
     end
 
     it "starts deploys in correct order" do
@@ -415,27 +279,6 @@ describe Deploy do
 
     it 'properly scopes new deploys to the correct stage' do
       stage.deploys.after(deploys[2]).must_equal []
-    end
-  end
-
-  describe ".expired" do
-    let(:threshold) { Samson::BuddyCheck.time_limit.ago }
-    let(:other) { deploys(:succeeded_production_test) }
-
-    before do
-      deploy.update_column(:buddy_id, nil)
-      deploy.job.update_columns(status: 'pending', created_at: threshold + 2)
-      other.update_column(:buddy_id, nil)
-      other.job.update_columns(status: 'pending', created_at: threshold - 2)
-    end
-
-    it "finds all the expired buddy deploys" do
-      Deploy.any_instance.expects(:waiting_for_buddy?).returns(true)
-      Deploy.expired.must_equal [other]
-    end
-
-    it "does not return deploys waiting for samson restart" do
-      Deploy.expired.must_equal []
     end
   end
 
@@ -547,7 +390,7 @@ describe Deploy do
 
     it "can update a deploy while something else is deployed" do
       create_deploy!(job_attributes: {user: user, status: "running"})
-      deploys(:succeeded_test).update!(buddy_id: 123)
+      deploys(:succeeded_test).update!(release: false)
     end
   end
 
@@ -586,26 +429,27 @@ describe Deploy do
     it "has as many elements as csv_line does" do
       Deploy.csv_header.size.must_equal deploy.csv_line.size
     end
+
+    it "labels the columns" do
+      Deploy.csv_header.must_equal [
+        "Deploy Number", "Project Name", "Deploy Summary", "Deploy Commit", "Deploy Status", "Deploy Updated",
+        "Deploy Created", "Deployer Name", "Deployer Email", "Stage Name", "Production Flag", "Code deployed",
+        "Project Deleted On", "Deploy Groups"
+      ]
+    end
   end
 
   describe "#csv_line" do
     let(:deployer) { users(:super_admin) }
-    let(:other_user) { users(:deployer_buddy) }
     let(:prod) { stages(:test_production) }
     let(:prod_deploy) { deploys(:succeeded_production_test) }
     let(:job) { jobs(:succeeded_production_test) }
     let(:environment) { environments(:production) }
 
-    before do
-      Stage.any_instance.stubs(:deploy_requires_approval?).returns true
-    end
-
     describe "with deleted objects" do
       before do
         # replicate worse case scenario where any referenced associations are soft deleted
-        prod_deploy.update_column(:buddy_id, other_user.id)
         prod_deploy.job.user.soft_delete!(validate: false)
-        prod_deploy.buddy.soft_delete!(validate: false)
         # next are fake soft_deletions: there are dependent destroys that would result in
         # deploy_groups_stages to be cleared which would make this test condition to likely
         # never occur in production but could exist
@@ -631,8 +475,6 @@ describe Deploy do
             prod_deploy.start_time,
             deployer.name,
             deployer.email,
-            other_user.name,
-            other_user.email,
             prod.name,
             environment.production,
             !prod.no_code_deployed, # Inverted because report is reporting as code deployed
@@ -657,8 +499,6 @@ describe Deploy do
             prod_deploy.start_time,
             deployer.name,
             deployer.email,
-            other_user.name,
-            other_user.email,
             prod.name,
             prod.production,
             !prod.no_code_deployed, # Inverted because report is reporting as code deployed

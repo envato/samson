@@ -37,7 +37,6 @@ class Stage < ActiveRecord::Base
   email = '([^\s;]+@[^\s;]+)'
   validates :notify_email_address, format: /\A#{email}((\s*;\s*)?#{email}?)*\z/, allow_blank: true
   validate :validate_deploy_group_selected
-  validate :validate_not_auto_deploying_without_buddy
 
   before_create :ensure_ordering
   after_destroy :destroy_deploy_groups_stages
@@ -125,11 +124,6 @@ class Stage < ActiveRecord::Base
     end
   end
 
-  def deploy_requires_approval?
-    Samson::BuddyCheck.enabled? && !no_code_deployed? && production_for_approval?
-  end
-  alias_method :production_for_approval?, :production?
-
   def automated_failure_emails(deploy)
     return if !email_committers_on_automated_deploy_failure? && static_emails_on_automated_deploy_failure.blank?
     return unless deploy.failed?
@@ -193,7 +187,7 @@ class Stage < ActiveRecord::Base
   end
 
   def direct?
-    !confirm? && no_reference_selection? && !deploy_requires_approval?
+    !confirm? && no_reference_selection?
   end
 
   # A unique name to identify this stage in the whole system. useful for log files.
@@ -252,12 +246,6 @@ class Stage < ActiveRecord::Base
   def validate_deploy_group_selected
     if DeployGroup.enabled? && name != AUTOMATED_NAME && deploy_groups.empty?
       errors.add(:deploy_groups, "need to be selected")
-    end
-  end
-
-  def validate_not_auto_deploying_without_buddy
-    if deploy_on_release? && deploy_requires_approval?
-      errors.add(:deploy_on_release, "cannot be used for a stage the requires approval")
     end
   end
 

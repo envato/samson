@@ -36,7 +36,6 @@ module Samson
       :before_deploy,
       :before_docker_build,
       :before_docker_repository_usage,
-      :buddy_request,
       :build_permitted_params,
       :buildkite_release_params,
       :can,

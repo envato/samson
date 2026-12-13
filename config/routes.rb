@@ -19,7 +19,6 @@ Samson::Application.routes.draw do
       end
 
       member do
-        post :buddy_check
         get :changeset
         get :status
       end

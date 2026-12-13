@@ -9,8 +9,7 @@ class DeployService
   end
 
   # Returns
-  # - running deploy
-  # - pending deploy waiting for approval
+  # - running or queued deploy
   # - new deploy that failed validations
   def deploy(stage, attributes)
     deploy = stage.create_deploy(user, attributes)
@@ -24,11 +23,7 @@ class DeployService
         end
       end
 
-      if deploy.waiting_for_buddy? && !copy_approval_from_last_deploy(deploy)
-        Samson::Hooks.fire(:buddy_request, deploy)
-      else
-        confirm_deploy(deploy)
-      end
+      confirm_deploy(deploy)
     end
 
     deploy
@@ -38,7 +33,6 @@ class DeployService
     job_execution = JobExecution.new(deploy.reference, deploy.job)
 
     job_execution.on_start { Samson::Hooks.fire(:before_deploy, deploy, job_execution) }
-    job_execution.on_start { send_before_notifications(deploy) }
     job_execution.on_start { notify_outbound_webhooks(deploy, job_execution.output, before: true) }
 
     # independent so each one can fail and report errors
@@ -62,7 +56,6 @@ class DeployService
 
   def redeploy(deploy)
     attributes = Samson::RedeployParams.new(deploy, exact: true).to_hash.merge(
-      buddy: deploy.buddy, # deploy was approved to be reverted if it fails
       redeploy_previous_when_failed: false # prevent cascading redeploys
     )
     deploy(deploy.stage, attributes)
@@ -98,38 +91,6 @@ class DeployService
     new_average = (old_average + ((deploy.duration - old_average) / number_of_deploys))
 
     stage.update_column(:average_deploy_time, new_average)
-  end
-
-  def latest_approved_deploy(reference, project)
-    Deploy.where(reference: reference).
-      where('buddy_id is NOT NULL AND started_at > ?', Samson::BuddyCheck.grace_period.ago).
-      includes(:stage).
-      where(stages: {project_id: project}).
-      reorder('started_at desc').
-      detect { |d| d.production? && !d.bypassed_approval? }
-  end
-
-  def copy_approval_from_last_deploy(deploy)
-    return false unless last_deploy = latest_approved_deploy(deploy.reference, deploy.stage.project)
-    return false if deploy.changeset_to(last_deploy).commits.any?
-    return false if stage_script_changed_after?(last_deploy)
-
-    deploy.buddy = (last_deploy.buddy == @user ? last_deploy.job.user : last_deploy.buddy) # uncovered
-    deploy.started_at = Time.now
-    deploy.save!
-
-    true
-  end
-
-  def stage_script_changed_after?(deploy)
-    deploy.stage.audits.where("created_at > ?", deploy.started_at).
-      any? { |a| a.audited_changes&.key?("script") }
-  end
-
-  def send_before_notifications(deploy)
-    if deploy.bypassed_approval?
-      DeployMailer.bypass_email(deploy, user).deliver_now
-    end
   end
 
   def send_deploy_email(deploy)

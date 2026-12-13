@@ -4,8 +4,6 @@ require_relative '../test_helper'
 SingleCov.covered!
 
 describe SlackWebhookNotification do
-  let(:project) { stub(name: "Glitter", to_s: "foo") }
-  let(:user) { stub(name: "John Wu", email: "wu@rocks.com") }
   let(:endpoint) { "https://slack.com/api/chat.postMessage" }
   let(:payload) do
     payload = nil
@@ -15,22 +13,12 @@ describe SlackWebhookNotification do
     end
     payload
   end
-  let(:prs) { payload.fetch('attachments')[0].fetch('fields')[0] }
-  let(:risks) { payload.fetch('attachments')[0].fetch('fields')[1] }
 
-  def stub_notification(risks: true, prs: true)
-    pr = stub(
-      "PR",
-      url: 'https://github.com/foo/bar/pulls/1',
-      number: 1,
-      title: 'PR 1',
-      risks: risks ? 'abc' : nil
-    )
-    changeset = stub("Changeset", pull_requests: prs ? [pr] : [], commits: [])
-    webhook = SlackWebhook.new(webhook_url: endpoint)
+  def stub_notification(webhooks = [SlackWebhook.new(webhook_url: endpoint)])
+    changeset = stub("Changeset", pull_requests: [], commits: [])
     deploy = deploys(:succeeded_test)
     deploy.stubs(changeset: changeset)
-    SlackWebhookNotification.new(deploy, [webhook])
+    SlackWebhookNotification.new(deploy, webhooks)
   end
 
   describe "#deliver" do
@@ -40,56 +28,23 @@ describe SlackWebhookNotification do
 
     it "renders a notification" do
       SlackWebhookNotification.any_instance.stubs(:deploy_callback_content).returns("foo")
-      stub_notification.deliver :before_deploy
+      stub_notification.deliver
       payload.fetch("text").must_equal "foo"
     end
 
     it "notifies slack channels" do
-      stub_notification.deliver :after_deploy
+      stub_notification.deliver
       assert_requested @delivery
     end
 
-    it "sends buddy request with the specified message" do
-      notification = stub_notification
-      notification.deliver :buddy_box, message: "buddy approval needed"
-
-      payload.fetch('text').must_equal "buddy approval needed"
-      payload.fetch('attachments').length.must_equal 1
-      prs['title'].must_equal 'PRs'
-      prs['value'].must_equal '<https://github.com/foo/bar/pulls/1|#1> - PR 1'
-      risks['title'].must_equal 'Risks'
-      risks['value'].must_equal "<https://github.com/foo/bar/pulls/1|#1>:\nabc"
-    end
-
-    it 'tells the user if there are no PRs' do
-      notification = stub_notification(prs: false)
-      notification.deliver :buddy_box, message: "no PRs"
-      prs['value'].must_equal '(no PRs)'
-      risks['value'].must_equal "(no risks)"
-    end
-
-    it 'says if there are no risks' do
-      notification = stub_notification(risks: false)
-      notification.deliver :buddy_box, message: "PRs but no risks"
-      prs['value'].must_equal '<https://github.com/foo/bar/pulls/1|#1> - PR 1'
-      risks['value'].must_equal "(no risks)"
-    end
-
     it "fails silently when a single webhook fails, but still executes the others" do
-      notification = stub_notification
-      stub_request(:post, endpoint).to_timeout
+      failing = SlackWebhook.new(webhook_url: "https://slack.com/failing")
+      stub_request(:post, failing.webhook_url).to_timeout
+      notification = stub_notification([failing, SlackWebhook.new(webhook_url: endpoint)])
       Rails.logger.expects(:error)
       Samson::ErrorNotifier.expects(:notify)
-      notification.deliver :after_deploy
-    end
-  end
-
-  describe "#default_buddy_request_message" do
-    it "renders" do
-      notification = stub_notification
-      message = notification.default_buddy_request_message
-      message.must_equal ":ship: <!here> _Super Admin_ is requesting approval to deploy " \
-        "<http://www.test-url.com/projects/foo/deploys/178003093|*staging* to Foo / Staging>."
+      notification.deliver
+      assert_requested @delivery
     end
   end
 

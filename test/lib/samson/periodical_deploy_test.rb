@@ -20,7 +20,7 @@ describe Samson::PeriodicalDeploy do
     before do
       stage.update_column :periodical_deploy, true
       stage.last_deploy.job.update_column :status, 'succeeded'
-      stage.last_deploy.update_column :buddy_id, users(:admin).id
+      stage.last_deploy.update_column :reference, 'v1.2.3' # distinct reference so we can test for it
     end
 
     it "deploys periodical stages" do
@@ -28,8 +28,7 @@ describe Samson::PeriodicalDeploy do
         Samson::PeriodicalDeploy.run
       end
       deploy = stage.deploys.first
-      deploy.reference.must_equal "staging"
-      deploy.buddy.must_equal users(:admin)
+      deploy.reference.must_equal "v1.2.3"
     end
 
     it "does not deploy failed deploys" do

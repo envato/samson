@@ -21,11 +21,7 @@ module Samson
             next
           end
 
-          deploy = DeployService.new(deployer).deploy(
-            stage,
-            reference: deploy.reference,
-            buddy_id: deploy.buddy_id || deploy.job.user_id
-          )
+          deploy = DeployService.new(deployer).deploy(stage, reference: deploy.reference)
           Rails.logger.info("#{prefix} created #{deploy.url}")
         rescue StandardError => e
           ErrorNotifier.notify(e)

@@ -14,7 +14,6 @@ class GithubDeployment
       @deploy.job.commit,
       payload: {
         deployer: @deploy.user.attributes.slice("id", "name", "email"),
-        buddy: @deploy.buddy&.attributes&.slice("id", "name", "email"),
       },
       environment: @stage.name,
       description: @deploy.summary,

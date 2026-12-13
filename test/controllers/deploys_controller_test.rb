@@ -447,7 +447,6 @@ describe DeploysController do
 
     unauthorized :get, :new, project_id: :foo, stage_id: 2
     unauthorized :post, :create, project_id: :foo, stage_id: 2
-    unauthorized :post, :buddy_check, project_id: :foo, id: 1
     unauthorized :delete, :destroy, project_id: :foo, id: 1
     unauthorized :post, :confirm, project_id: :foo, stage_id: 2
   end
@@ -586,35 +585,6 @@ describe DeploysController do
         assert_response :success
 
         assert_select 'i[class=?]', 'glyphicon glyphicon-alert deployment-alert'
-      end
-    end
-
-    describe "#buddy_check" do
-      let(:deploy) { deploys(:succeeded_test) }
-      before { deploy.job.update_column(:status, 'pending') }
-
-      it "confirms and redirects to the deploy" do
-        DeployService.stubs(:new).with(deploy.user).returns(deploy_service)
-        deploy_service.expects(:confirm_deploy)
-        refute deploy.buddy
-
-        post :buddy_check, params: {project_id: project.to_param, id: deploy.id}
-
-        assert_redirected_to project_deploy_path(project, deploy)
-        deploy.reload.buddy.must_equal user
-      end
-
-      it 'alert when buddy bypass disabled' do
-        with_env DISABLE_BUDDY_BYPASS_FEATURE: "true" do
-          deploy.job.update_column(:user_id, user.id)
-          DeployService.stubs(:new).with(deploy.user).returns(deploy_service)
-
-          post :buddy_check, params: {project_id: project.to_param, id: deploy.id}
-
-          refute deploy.buddy
-          assert_redirected_to project_deploy_path(project, deploy)
-          assert flash[:alert]
-        end
       end
     end
 

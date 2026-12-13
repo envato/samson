@@ -1,7 +1,5 @@
 //= require typeahead.js.js
 //= require changesets
-//= require jquery-mentions-input/jquery.elastic
-//= require jquery-mentions-input/jquery.mentionsInput
 
 $(function () {
   // Lazy-load changeset tabs when clicked

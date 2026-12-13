@@ -83,15 +83,6 @@ class DeploysController < ApplicationController
     render 'changeset', layout: false
   end
 
-  def buddy_check
-    if !Samson::BuddyCheck.bypass_enabled? && @deploy.user == current_user
-      flash.now[:alert] = "Buddy bypass is disabled"
-    else
-      @deploy.confirm_buddy!(current_user) if @deploy.pending?
-    end
-    redirect_to [current_project, @deploy]
-  end
-
   def show
     respond_to do |format|
       format.html
