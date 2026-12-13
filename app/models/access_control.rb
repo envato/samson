@@ -43,7 +43,7 @@ class AccessControl
         when :write then user.admin_for?(scope)
         else raise ArgumentError, "Unsupported action #{action}"
         end
-      when :user_merges, :vault_servers, :environments
+      when :user_merges, :environments
         case action
         when :read then true
         when :write then user.super_admin?

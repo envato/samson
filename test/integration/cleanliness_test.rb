@@ -25,7 +25,7 @@ describe "cleanliness" do
   let(:all_tests) { Dir["{,plugins/*/}test/**/*_test.rb"] }
   let(:controllers) do
     controllers = Dir["{,plugins/*/}app/controllers/**/*.rb"].grep_v(/\/concerns\//)
-    controllers.size.must_be :>, 50
+    controllers.size.must_be :>, 40
     controllers
   end
   let(:all_code) do

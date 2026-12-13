@@ -84,7 +84,7 @@ class DeployGroupsController < ResourceController
 
   def resource_params
     super.permit(
-      :name, :environment_id, :env_value, :vault_server_id, :permalink,
+      :name, :environment_id, :env_value, :permalink,
       *Samson::Hooks.fire(:deploy_group_permitted_params)
     )
   end

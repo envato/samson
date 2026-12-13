@@ -57,19 +57,6 @@
     </div>
   </div>
 
-  <% if Samson::Secrets::Manager.backend == Samson::Secrets::HashicorpVaultBackend %>
-    <div class="form-group">
-      <label class="col-lg-2 control-label">Vault Server</label>
-      <div class="col-lg-4">
-        <p class="form-control-static">
-          <% if vault_server = @deploy_group.vault_server %>
-            <%= link_to vault_server.name, vault_server %>
-          <% end %>
-        </p>
-      </div>
-    </div>
-  <% end %>
-
   <%= Samson::Hooks.render_views(:deploy_group_show, self) %>
 
   <% if DeployGroup.enabled? %>

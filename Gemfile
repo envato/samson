@@ -43,8 +43,6 @@ gem 'commonmarker'
 gem 'coderay'
 gem 'net-http-persistent'
 gem 'concurrent-ruby'
-# Can delete once this PR https://github.com/hashicorp/vault-ruby/pull/188 is merged and changes reconciled
-gem 'vault', git: 'https://github.com/zendesk/vault-ruby.git', ref: '96be391a2fd50a42871c8b9dc3c59fddbdbdc556'
 gem 'lograge'
 gem 'logstash-event'
 gem 'hashdiff'

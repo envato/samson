@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 require_relative '../test_helper'
-require 'samson/secrets/hashicorp_vault_backend'
 
 SingleCov.covered!
 
@@ -34,8 +33,6 @@ describe SecretsController do
     unauthorized :get, :duplicates
     unauthorized :get, :new
     unauthorized :get, :show, id: 'production/foo/group/bar'
-    unauthorized :get, :history, id: 'production/foo/group/bar'
-    unauthorized :post, :revert, id: 'production/foo/group/bar'
     unauthorized :patch, :update, id: 'production/foo/group/bar'
     unauthorized :delete, :destroy, id: 'production/foo/group/bar'
     unauthorized :get, :resolve
@@ -109,13 +106,6 @@ describe SecretsController do
         get :index, params: {search: {value_from: other.id}}
         assert_template :index
         assigns[:secrets].map(&:first).must_equal ["#{other.id}-2"]
-      end
-
-      it 'raises when vault server is broken' do
-        Samson::Secrets::Manager.expects(:lookup_cache).
-          raises(Samson::Secrets::BackendError.new('this is my error'))
-        get :index
-        assert flash[:alert]
       end
 
       it "renders json" do
@@ -196,20 +186,6 @@ describe SecretsController do
         get :show, params: {id: secret}
         assert_template :show
         response.body.must_include "Unknown user"
-      end
-    end
-
-    describe '#history' do
-      it 'renders' do
-        get :history, params: {id: secret}
-        assert_template :history
-      end
-    end
-
-    describe '#revert' do
-      it "is unauthrized" do
-        post :revert, params: {id: secret, version: 'v1'}
-        assert_response :unauthorized
       end
     end
 
@@ -469,15 +445,6 @@ describe SecretsController do
           do_update
           assert_response :unauthorized
         end
-      end
-    end
-
-    describe '#revert' do
-      it "reverts" do
-        post :revert, params: {id: secret.id, version: 'v1'}
-        assert flash[:notice]
-        assert_redirected_to secret_path(secret.id)
-        secret.reload.updater_id.must_equal users(:project_admin).id
       end
     end
 

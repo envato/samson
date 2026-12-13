@@ -10,7 +10,6 @@ class DeployGroup < ActiveRecord::Base
   default_scope { order(:name_sortable) }
 
   belongs_to :environment, inverse_of: :deploy_groups
-  belongs_to :vault_server, class_name: 'Samson::Secrets::VaultServer', optional: true, inverse_of: :deploy_groups
   has_many :deploy_groups_stages, dependent: :destroy
   has_many :stages, through: :deploy_groups_stages, inverse_of: :deploy_groups
   has_many :template_stages, -> { where(is_template: true) },
@@ -23,7 +22,6 @@ class DeployGroup < ActiveRecord::Base
   validates :env_value, format: {with: /\A\w[-:\w]*\w\z/}
   before_validation :initialize_env_value, on: :create
   before_validation :generated_name_sortable, if: :name_changed?
-  validate :validate_vault_server_has_same_environment
 
   after_save :touch_stages
   before_soft_delete :validate_not_used
@@ -67,14 +65,6 @@ class DeployGroup < ActiveRecord::Base
     return if deploy_groups_stages.empty?
     errors.add(:base, "Still being used")
     throw(:abort)
-  end
-
-  # Don't allow mixing of production and non-production vault servers
-  def validate_vault_server_has_same_environment
-    return unless vault_server_id_changed? && vault_server
-    if vault_server.deploy_groups.any? { |dg| dg.production? != production? }
-      errors.add :vault_server_id, "#{vault_server.name} can't mix production and non-production deploy groups"
-    end
   end
 end
 Samson::Hooks.load_decorators(DeployGroup)

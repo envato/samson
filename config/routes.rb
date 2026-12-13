@@ -105,21 +105,11 @@ Samson::Application.routes.draw do
       get :resolve
       post :resolve
     end
-    member do
-      get :history
-      post :revert
-    end
   end
   resources :secret_sharing_grants, except: [:edit, :update]
 
   resources :users, only: [] do
     resource :user_merges, only: [:new, :create]
-  end
-
-  resources :vault_servers, except: [:edit] do
-    member do
-      post :sync
-    end
   end
 
   # legacy, can be removed when it is no longer used

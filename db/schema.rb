@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_010100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -93,7 +93,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_010100) do
     t.datetime "updated_at", precision: nil, null: false
     t.string "env_value", null: false
     t.string "permalink", null: false
-    t.integer "vault_server_id"
     t.string "name_sortable", null: false
     t.index ["environment_id"], name: "index_deploy_groups_on_environment_id"
     t.index ["permalink"], name: "index_deploy_groups_on_permalink", unique: true
@@ -415,21 +414,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_010100) do
     t.datetime "last_seen_at", precision: nil
     t.string "github_username"
     t.index ["external_id", "deleted_at"], name: "index_users_on_external_id_and_deleted_at", unique: true
-  end
-
-  create_table "vault_servers", id: :serial, force: :cascade do |t|
-    t.string "name", null: false
-    t.string "address", null: false
-    t.string "encrypted_token", null: false
-    t.string "encrypted_token_iv", null: false
-    t.string "encryption_key_sha", null: false
-    t.boolean "tls_verify", default: false, null: false
-    t.text "ca_cert"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.boolean "versioned_kv", default: false, null: false
-    t.boolean "preferred_reader", default: false, null: false
-    t.index ["name"], name: "index_vault_servers_on_name", unique: true
   end
 
   create_table "versions", id: :serial, force: :cascade do |t|

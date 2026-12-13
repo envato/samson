@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require_relative '../../../test_helper'
 
-SingleCov.covered! uncovered: 1
+SingleCov.covered!
 
 describe Samson::Secrets::DbBackend do
   let(:secret) { create_secret 'production/foo/pod2/hello' }
@@ -25,12 +25,6 @@ describe Samson::Secrets::DbBackend do
 
     it "returns nil when it cannot find" do
       Samson::Secrets::DbBackend.read('production/foo/pod2/noooo').must_be_nil
-    end
-  end
-
-  describe ".history" do
-    it "works" do
-      Samson::Secrets::DbBackend.history(secret.id).class.must_equal Hash
     end
   end
 
@@ -77,12 +71,6 @@ describe Samson::Secrets::DbBackend do
     it "stores the secret" do
       create_secret "#{secret.id}x"
       Samson::Secrets::DbBackend.read("#{secret.id}x")[:value].must_equal 'MY-SECRET'
-    end
-  end
-
-  describe ".deploy_groups" do
-    it "is all" do
-      Samson::Secrets::DbBackend.deploy_groups.size.must_equal DeployGroup.count
     end
   end
 

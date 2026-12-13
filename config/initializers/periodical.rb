@@ -5,10 +5,6 @@ Samson::Periodical.register :cancel_stalled_builds, "Cancel stalled builds" do
   Build.cancel_stalled_builds
 end
 
-Samson::Periodical.register :renew_vault_token, "Renew vault token" do
-  Samson::Secrets::VaultClientManager.instance.renew_token
-end
-
 Samson::Periodical.register :remove_expired_locks, "Remove expired locks" do
   Lock.remove_expired_locks
 end

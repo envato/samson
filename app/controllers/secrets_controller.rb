@@ -9,7 +9,7 @@ class SecretsController < ApplicationController
   before_action :find_writable_project_permalinks, only: [:new, :create, :show, :update]
   before_action :find_secret, only: [:update, :show]
 
-  before_action :normalize_params_for_backend, only: [:update, :create, :new]
+  before_action :normalize_secret_params, only: [:update, :create, :new]
   before_action :authorize_resource!
 
   def index
@@ -49,9 +49,6 @@ class SecretsController < ApplicationController
         render_as_json :secrets, @secrets, @pagy
       end
     end
-  rescue Samson::Secrets::BackendError => e
-    flash[:alert] = e.message
-    render html: "", layout: true
   end
 
   def duplicates
@@ -92,16 +89,6 @@ class SecretsController < ApplicationController
         render json: {resolved: resolved}
       end
     end
-  end
-
-  def history
-    @history = Samson::Secrets::Manager.history(id, resolve: true)
-  end
-
-  def revert
-    version = params.require(:version)
-    Samson::Secrets::Manager.revert(id, to: version, user: current_user)
-    redirect_to secret_path(id), notice: "Reverted to #{version}!"
   end
 
   def new
@@ -243,13 +230,13 @@ class SecretsController < ApplicationController
     @project = Project.find_by_permalink permalink
   end
 
-  def normalize_params_for_backend
+  def normalize_secret_params
     return unless secret = params[:secret]
 
-    # vault backend needs booleans and so does our view logic
+    # checkboxes send "0" or "1", and "0" is truthy, so cast to a boolean
     secret[:visible] = truthy?(secret[:visible])
 
-    # vault should not store unchecked box "0" as deprecated_at
+    # an unchecked box sends "0", which must not be stored as deprecated_at
     secret[:deprecated_at] = nil unless truthy?(secret[:deprecated_at])
   end
 
@@ -260,6 +247,6 @@ class SecretsController < ApplicationController
   # @override CurrentUser since we need to allow any user to see new since we do not yet
   # know what project they want to create for
   def resource_action
-    ["new", "duplicates", "history"].include?(action_name) ? :read : super
+    ["new", "duplicates"].include?(action_name) ? :read : super
   end
 end

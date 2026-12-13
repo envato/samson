@@ -377,11 +377,6 @@ describe ApplicationHelper do
       link_to_resource(grant).must_equal "<a href=\"/secret_sharing_grants/#{grant.id}\">foo</a>"
     end
 
-    it "links to vault" do
-      server = create_vault_server
-      link_to_resource(server).must_equal "<a href=\"/vault_servers/#{server.id}\">pod1</a>"
-    end
-
     it "fails on unknown" do
       assert_raises(ArgumentError) { link_to_resource(123) }.message.must_equal "Unsupported resource Integer"
     end
