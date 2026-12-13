@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require_relative '../test_helper'
 
-SingleCov.covered! uncovered: 1
+SingleCov.covered!
 
 describe SessionsController do
   describe "#new" do
@@ -95,7 +95,7 @@ describe SessionsController do
       it 'is not allowed to view anything' do
         @controller.send(:current_user).must_be_nil
         assert_template :new
-        request.flash[:alert].wont_be_nil
+        request.flash[:alert].must_include "GitHub organization"
       end
     end
 
@@ -116,84 +116,6 @@ describe SessionsController do
 
       it 'uses set default user' do
         User.find_by(external_id: 'github-123').role_id.must_equal 2
-      end
-    end
-  end
-
-  describe "#gitlab" do
-    let(:env) { {} }
-    let(:uid) { '123' }
-    let(:user) { users(:viewer) }
-    let(:strategy) { stub(name: 'gitlab') }
-    let(:auth_hash) do
-      Hashie::Mash.new(
-        uid: uid,
-        info: Hashie::Mash.new(
-          name: user.name,
-          email: user.email
-        )
-      )
-    end
-
-    before do
-      @request.env.merge!(env)
-      @request.env['omniauth.auth'] = auth_hash
-      @request.env['omniauth.strategy'] = strategy
-      user.update_column(:external_id, "#{strategy.name}-123")
-    end
-
-    describe 'without email restriction' do
-      let(:env_vars) { {} }
-
-      before do
-        @controller.stubs(:restricted_email_domain).returns(nil)
-        with_env(env_vars) do
-          post :gitlab
-        end
-      end
-
-      it 'logs the user in' do
-        @controller.send(:current_user).must_equal(user)
-      end
-
-      it 'redirects to the root path' do
-        assert_redirected_to root_path
-      end
-
-      describe 'with default role' do
-        let(:uid) { '312' } # force new user
-        let(:env_vars) { {DEFAULT_USER_ROLE: '2'} }
-
-        it 'uses set default user' do
-          User.find_by(external_id: 'gitlab-312').role_id.must_equal 2
-        end
-      end
-
-      describe 'with an origin' do
-        let(:env) { {'omniauth.origin' => '/hello'} }
-
-        it 'redirects to /hello' do
-          assert_redirected_to '/hello'
-        end
-      end
-    end
-
-    describe "with email restriction" do
-      before do
-        @controller.stubs(:restricted_email_domain).returns("@uniqlo.com")
-        post :gitlab
-      end
-
-      it 'does not log the user in' do
-        @controller.send(:current_user).must_be_nil
-      end
-
-      it "renders" do
-        assert_template :new
-      end
-
-      it "sets a flash error" do
-        request.flash[:alert].wont_be_nil
       end
     end
   end

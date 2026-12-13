@@ -302,9 +302,6 @@ GEM
       logger
       rack (>= 2.2.8)
       rack-protection (>= 2.2.0)
-    omniauth-gitlab (4.2.0)
-      omniauth (~> 2.0)
-      omniauth-oauth2 (~> 1.9)
     omniauth-oauth2 (1.9.0)
       oauth2 (>= 2.0.2, < 3)
       omniauth (~> 2.0)
@@ -535,7 +532,6 @@ DEPENDENCIES
   octokit
   omniauth (~> 2.0)
   omniauth-github!
-  omniauth-gitlab
   omniauth-oauth2
   omniauth-rails_csrf_protection
   ostruct
@@ -683,7 +679,6 @@ CHECKSUMS
   octokit (6.1.1) sha256=920e4a9d820205f70738f58de6a7e6ef0e2f25b27db954b5806a63105207b0bf
   omniauth (2.4.2) sha256=c2c94fa578de19a4eb90150c96cd80c316ceb6e067d4fd1c7921048dcc882a65
   omniauth-github (2.0.1)
-  omniauth-gitlab (4.2.0) sha256=80d3884fbbcaa8a665e923a2a123d258b46bf56062552c8eaf3c3ca6b147d83d
   omniauth-oauth2 (1.9.0) sha256=ed15f6d9d20991807ce114cc5b9c1453bce3645b64e51c68c90cff5ff153fee8
   omniauth-rails_csrf_protection (2.0.1) sha256=c6e3204d7e3925bb537cb52d50fdfc9f05293f1a9d87c5d4ab4ca3a39ba8c32d
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912

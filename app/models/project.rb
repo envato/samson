@@ -132,16 +132,9 @@ class Project < ActiveRecord::Base
 
   # The user/repo part of the repository URL.
   def repository_path
-    if gitlab?
-      # This is GitLab, which allows similar characters in repository names, but
-      # also follows a subgroup convention which can contain an n-number of paths
-      # underneath the organization group.
-      repository_url.scan(%r{[:/]([A-Za-z0-9\-/]+/[\w.-]+?)(?:\.git)?$}).join
-    else
-      # GitHub allows underscores, hyphens and dots in repo names
-      # but only hyphens in user/organisation names (as well as alphanumeric).
-      repository_url.scan(%r{[:/]([A-Za-z0-9-]+/[\w.-]+?)(?:\.git)?$}).join
-    end
+    # GitHub allows underscores, hyphens and dots in repo names
+    # but only hyphens in user/organisation names (as well as alphanumeric).
+    repository_url.scan(%r{[:/]([A-Za-z0-9-]+/[\w.-]+?)(?:\.git)?$}).join
   end
 
   def repository_directory
@@ -155,8 +148,6 @@ class Project < ActiveRecord::Base
   def repository_homepage
     if github?
       repository_homepage_github
-    elsif gitlab?
-      repository_homepage_gitlab
     else
       ""
     end
@@ -164,10 +155,6 @@ class Project < ActiveRecord::Base
 
   def github?
     repository_url.include? Rails.application.config.samson.github.web_url.split("://", 2).last
-  end
-
-  def gitlab?
-    repository_url.include? Rails.application.config.samson.gitlab.web_url.split("://", 2).last
   end
 
   def release_prior_to(release)
@@ -246,10 +233,6 @@ class Project < ActiveRecord::Base
 
   def repository_homepage_github
     "#{Rails.application.config.samson.github.web_url}/#{repository_path}"
-  end
-
-  def repository_homepage_gitlab
-    "#{Rails.application.config.samson.gitlab.web_url}/#{repository_path}"
   end
 
   def deploys_by_group(before, include_failed_deploys: false)

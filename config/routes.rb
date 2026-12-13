@@ -140,7 +140,6 @@ Samson::Application.routes.draw do
   get '/api/deploys', to: 'deploys#index'
 
   get '/auth/github/callback', to: 'sessions#github'
-  get '/auth/gitlab/callback', to: 'sessions#gitlab'
   get '/auth/failure', to: 'sessions#failure'
 
   get '/jobs/enabled', to: 'jobs#enabled', as: :enabled_jobs

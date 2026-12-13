@@ -74,18 +74,11 @@ describe ProjectsHelper do
 
     before do
       Rails.application.config.samson.github.stubs(:web_url).returns("github.com")
-      Rails.application.config.samson.gitlab.stubs(:web_url).returns("gitlab.com")
     end
 
     it "makes github repository web link" do
       link = repository_web_link(project)
       assert_includes link, "View repository on GitHub"
-    end
-
-    it "makes gitlab repository web link" do
-      project.repository_url = "http://gitlab.com/bar/foo.git"
-      link = repository_web_link(project)
-      assert_includes link, "View repository on Gitlab"
     end
 
     it "makes no local web link" do
