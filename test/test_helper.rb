@@ -5,7 +5,7 @@ require 'bundler/setup'
 
 # anything loaded before coverage will be uncovered
 require 'single_cov'
-SingleCov::APP_FOLDERS << 'presenters'
+SingleCov::RAILS_APP_FOLDERS << 'presenters'
 SingleCov.rewrite { |path| path.sub("/lib/decorators/", "/decorators/") }
 SingleCov.setup :minitest, branches: true unless defined?(Spring)
 
