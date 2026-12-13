@@ -190,10 +190,9 @@ describe JobExecution do
 
   it 'does not export deploy_group information if no deploy groups present' do
     job.update(command: 'env | sort')
-    deploy.stub :stage, stage_no_groups do
-      execute_job
-      job.output.wont_include "DEPLOY_GROUPS"
-    end
+    deploy.stubs(:stage).returns(stage_no_groups)
+    execute_job
+    job.output.wont_include "DEPLOY_GROUPS"
   end
 
   it 'maintains a cache of build artifacts between runs' do

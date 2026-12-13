@@ -72,33 +72,26 @@ describe ProjectsHelper do
     let(:current_user) { users(:admin) }
     let(:project) { projects(:test) }
 
-    def config_mock(&block)
-      Rails.application.config.samson.github.stub(:web_url, "github.com") do
-        Rails.application.config.samson.gitlab.stub(:web_url, "gitlab.com", &block)
-      end
+    before do
+      Rails.application.config.samson.github.stubs(:web_url).returns("github.com")
+      Rails.application.config.samson.gitlab.stubs(:web_url).returns("gitlab.com")
     end
 
     it "makes github repository web link" do
-      config_mock do
-        link = repository_web_link(project)
-        assert_includes link, "View repository on GitHub"
-      end
+      link = repository_web_link(project)
+      assert_includes link, "View repository on GitHub"
     end
 
     it "makes gitlab repository web link" do
-      config_mock do
-        project.repository_url = "http://gitlab.com/bar/foo.git"
-        link = repository_web_link(project)
-        assert_includes link, "View repository on Gitlab"
-      end
+      project.repository_url = "http://gitlab.com/bar/foo.git"
+      link = repository_web_link(project)
+      assert_includes link, "View repository on Gitlab"
     end
 
     it "makes no local web link" do
-      config_mock do
-        project.repository_url = "http://localhost/bar/foo.git"
-        link = repository_web_link(project)
-        assert_equal link, ""
-      end
+      project.repository_url = "http://localhost/bar/foo.git"
+      link = repository_web_link(project)
+      assert_equal link, ""
     end
   end
 

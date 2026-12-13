@@ -362,13 +362,12 @@ describe SessionsController do
 
     describe 'with LDAP_UID as external_id' do
       it 'logs the user in' do
-        Rails.application.config.samson.ldap.stub(:uid, 'sAMAccountName') do
-          with_env AUTH_LDAP: 'true', USE_LDAP_UID_AS_EXTERNAL_ID: 'true' do
-            post :ldap
-            @controller.send(:current_user).external_id.must_equal(
-              "#{strategy.name}-#{auth_hash.extra.raw_info.sAMAccountName.first}"
-            )
-          end
+        Rails.application.config.samson.ldap.stubs(:uid).returns('sAMAccountName')
+        with_env AUTH_LDAP: 'true', USE_LDAP_UID_AS_EXTERNAL_ID: 'true' do
+          post :ldap
+          @controller.send(:current_user).external_id.must_equal(
+            "#{strategy.name}-#{auth_hash.extra.raw_info.sAMAccountName.first}"
+          )
         end
       end
     end
