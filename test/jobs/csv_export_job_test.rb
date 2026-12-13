@@ -169,14 +169,6 @@ describe CsvExportJob do
         end
       end
     end
-
-    # needs to be in sync with app/controllers/csv_exports_controller.rb
-    it "can filter for bypassed" do
-      filter = {'deploys.buddy_id' => nil, 'stages.no_code_deployed' => false}
-      deploys(:succeeded_test).update_column(:buddy_id, 1)
-      stages(:test_production).update_column(:no_code_deployed, true)
-      completeness_test(filter, 1)
-    end
   end
 
   def completeness_test(filters, expected_count)

@@ -80,11 +80,11 @@ class CsvExportJob
 
       # The query could result in duplicate entries when a stage has a production and non-production deploy group
       # so it is important this is run only if environments.production was set
-      Deploy.includes(:buddy, job: :user, stage: :project).joins(:job, :stage).
+      Deploy.includes(job: :user, stage: :project).joins(:job, :stage).
         joins("LEFT JOIN #{stage_prod_subquery} ON StageProd.stage_id = stages.id").
         where(filter).where(production_query, true, true)
     else
-      Deploy.includes(:buddy, job: :user, stage: :project).joins(:job, :stage).where(filter)
+      Deploy.includes(job: :user, stage: :project).joins(:job, :stage).where(filter)
     end
   end
 

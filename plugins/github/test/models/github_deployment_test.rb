@@ -16,8 +16,7 @@ describe GithubDeployment do
     it "creates a deployment" do
       body = {
         payload: {
-          deployer: {id: deploy.user.id, name: deploy.user.name, email: deploy.user.email},
-          buddy: nil
+          deployer: {id: deploy.user.id, name: deploy.user.name, email: deploy.user.email}
         },
         environment: "Staging",
         description: "Super Admin deployed staging to Staging",

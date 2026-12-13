@@ -174,7 +174,7 @@ describe Stage do
       subject.active_deploy.must_equal subject.deploys.first
     end
 
-    it "is there when waiting for buddy" do
+    it "is there when pending" do
       subject.deploys.first.job.update_column(:status, 'pending')
       subject.active_deploy.must_equal subject.deploys.first
     end
@@ -331,32 +331,6 @@ describe Stage do
       stage.production?.must_equal true
       stage.update!(production: false)
       stage.production?.must_equal false
-    end
-  end
-
-  describe "#deploy_requires_approval?" do
-    before do
-      Samson::BuddyCheck.stubs(enabled?: true)
-      stage.production = true
-    end
-
-    it "requires approval with buddy-check + deploying + production" do
-      assert stage.deploy_requires_approval?
-    end
-
-    it "does not require approval when buddy check is disabled" do
-      Samson::BuddyCheck.unstub(:enabled?)
-      refute stage.deploy_requires_approval?
-    end
-
-    it "does not require approval when not in production" do
-      stage.production = false
-      refute stage.deploy_requires_approval?
-    end
-
-    it "does not require approval when not deploying code" do
-      stage.no_code_deployed = true
-      refute stage.deploy_requires_approval?
     end
   end
 
@@ -637,15 +611,6 @@ describe Stage do
     end
   end
 
-  describe "#validate_not_auto_deploying_without_buddy" do
-    it "shows error when trying to auto-deploy without buddy" do
-      stage.deploy_on_release = true
-      stage.stubs(:deploy_requires_approval?).returns(true)
-      refute_valid stage
-      stage.errors[:deploy_on_release].must_equal ["cannot be used for a stage the requires approval"]
-    end
-  end
-
   describe "#direct" do
     before do
       stage.confirm = false
@@ -663,13 +628,6 @@ describe Stage do
 
     it "is not direct when reference selection is required" do
       stage.no_reference_selection = false
-      refute stage.direct?
-    end
-
-    # this could be loosened, but then we have to make sure it goes to pending and not
-    # into a running deploy
-    it "is not direct when approval is required" do
-      stage.stubs(deploy_requires_approval?: true)
       refute stage.direct?
     end
   end

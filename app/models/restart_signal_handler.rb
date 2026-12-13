@@ -24,7 +24,7 @@ class RestartSignalHandler
           JobQueue.perform_later(CsvExportJob.new(export))
         end
 
-        # start all ready deploy jobs waiting for restart
+        # start all deploy jobs waiting for restart
         Deploy.start_deploys_waiting_for_restart!
       end
     end

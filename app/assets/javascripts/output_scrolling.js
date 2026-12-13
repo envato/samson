@@ -67,7 +67,7 @@ $(function(){
 
   // When a message is added via stream.js
   $messages.bind('contentchanged', function() {
-    // show the output and hide buddy check
+    // show the output and hide the queued message
     var $output = $('#output');
     if ($output.find('.output').hasClass("hidden") ) {
       $output.find('.output').removeClass('hidden');

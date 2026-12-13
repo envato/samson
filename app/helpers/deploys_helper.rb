@@ -18,9 +18,7 @@ module DeploysHelper
       output << Samson::Hooks.render_views(:deploy_view, self, deploy: @deploy, project: @project)
     end
 
-    if @deploy.waiting_for_buddy?
-      output << render('deploys/buddy_check', deploy: @deploy)
-    elsif @deploy.pending?
+    if @deploy.pending?
       output << render('deploys/queued')
     end
 

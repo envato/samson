@@ -6,7 +6,6 @@ SingleCov.covered!
 describe DeployMailer do
   let(:stage) { stages(:test_staging) }
   let(:deploy) { deploys(:succeeded_test) }
-  let(:user) { users(:admin) }
   subject { ActionMailer::Base.deliveries.last }
 
   def stub_empty_changeset
@@ -30,19 +29,6 @@ describe DeployMailer do
 
     it 'sets a subject' do
       subject.subject.wont_be_empty
-    end
-  end
-
-  describe "#bypass_email" do
-    it "delivers" do
-      stub_empty_changeset
-      Samson::BuddyCheck.expects(:bypass_email_addresses).returns(["a@b.com"])
-      DeployMailer.bypass_email(deploy, user).deliver_now
-      subject.from.must_equal ['deploys@samson-deployment.com']
-      subject.subject.must_include "BYPASS"
-      subject.subject.must_include deploy.id.to_s
-      subject.to.must_equal ["a@b.com"]
-      subject.cc.must_equal ['admin@example.com']
     end
   end
 

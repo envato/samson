@@ -64,8 +64,6 @@ describe SlackWebhook do
       it "does not deliver when everything is disabled" do
         refute webhook.deliver_for?(:before_deploy, deploy)
         refute webhook.deliver_for?(:after_deploy, deploy)
-        refute webhook.deliver_for?(:buddy_box, deploy)
-        refute webhook.deliver_for?(:buddy_request, deploy)
       end
 
       it "deliver before when before hook is enabled" do
@@ -87,16 +85,6 @@ describe SlackWebhook do
         webhook.on_deploy_success = true
         webhook.on_deploy_failure = true
         assert webhook.deliver_for?(:after_deploy, deploy)
-      end
-
-      it "delivers for buddy_box when buddy_box hooks is enabled" do
-        webhook.buddy_box = true
-        assert webhook.deliver_for?(:buddy_box, deploy)
-      end
-
-      it "delivers for buddy_request when buddy_request hooks is enabled" do
-        webhook.buddy_request = true
-        assert webhook.deliver_for?(:buddy_request, deploy)
       end
 
       it "fails with unknown hook" do

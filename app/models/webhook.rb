@@ -9,7 +9,6 @@ class Webhook < ActiveRecord::Base
     message: "one webhook per (stage, branch) combination.",
     case_sensitive: false
   }
-  validate :validate_not_auto_deploying_without_buddy
 
   belongs_to :project, inverse_of: :webhooks
   belongs_to :stage, inverse_of: :webhooks
@@ -26,14 +25,6 @@ class Webhook < ActiveRecord::Base
 
   def self.source_matches?(release_source, service_type, service_name)
     ['any', "any_#{service_type}", service_name].include?(release_source)
-  end
-
-  private
-
-  def validate_not_auto_deploying_without_buddy
-    if stage&.deploy_requires_approval?
-      errors.add(:stage, "cannot be used for a stage the requires approval")
-    end
   end
 end
 Samson::Hooks.load_decorators(Webhook)

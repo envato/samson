@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_010100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -112,7 +112,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_220000) do
     t.string "reference", null: false
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
-    t.integer "buddy_id"
     t.datetime "started_at", precision: nil
     t.datetime "deleted_at", precision: nil
     t.boolean "release", default: false, null: false
@@ -331,9 +330,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_220000) do
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
     t.boolean "before_deploy", default: false, null: false
-    t.boolean "buddy_box", default: false, null: false
     t.boolean "on_deploy_failure", default: false, null: false
-    t.boolean "buddy_request", default: false, null: false
     t.boolean "on_deploy_success", default: false, null: false
     t.index ["stage_id"], name: "index_slack_webhooks_on_stage_id"
   end

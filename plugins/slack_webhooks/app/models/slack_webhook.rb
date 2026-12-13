@@ -8,8 +8,6 @@ class SlackWebhook < ActiveRecord::Base
 
   def deliver_for?(deploy_phase, deploy)
     case deploy_phase
-    when :buddy_box then buddy_box?
-    when :buddy_request then buddy_request?
     when :before_deploy then before_deploy?
     when :after_deploy then deploy.succeeded? ? on_deploy_success? : on_deploy_failure?
     else raise "Unknown phase #{deploy_phase.inspect}"
@@ -34,7 +32,7 @@ class SlackWebhook < ActiveRecord::Base
   end
 
   def validate_used
-    return if buddy_box || buddy_request || before_deploy || on_deploy_success || on_deploy_failure
+    return if before_deploy || on_deploy_success || on_deploy_failure
     errors.add :base, "select at least one delivery time"
   end
 end
