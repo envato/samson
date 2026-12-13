@@ -12,6 +12,18 @@ describe EnvironmentVariable do
   let(:deploy_group_scope_type_and_id) { "DeployGroup-#{deploy_group.id}" }
   let(:environment_variable) { EnvironmentVariable.new(name: "NAME", parent: project, value: "foo") }
 
+  describe "validations" do
+    it "accepts a value as long as the column allows" do
+      environment_variable.value = "a" * 2048
+      assert_valid environment_variable
+    end
+
+    it "rejects a value longer than the column allows" do
+      environment_variable.value = "a" * 2049
+      refute_valid environment_variable
+    end
+  end
+
   describe ".env" do
     before do
       EnvironmentVariableGroup.create!(
