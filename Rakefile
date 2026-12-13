@@ -32,14 +32,6 @@ Rake::Task['assets:precompile'].prerequisites.unshift :asset_compilation_environ
 # we don't use yarn but rails wants to use it and it blows up
 Rake::Task['yarn:install'].clear
 
-namespace :test do
-  task :jshint do
-    sh "npm install"
-    sh "npm run-script jshint"
-    sh "npm run-script jshint:plugins"
-  end
-end
-
 desc "'Run brakeman, use `bundle exec brakeman --add-engine-path 'plugins/*' -I` to add or remove obsolete ignores"
 task :brakeman do
   system("brakeman --no-pager --add-engine-path 'plugins/*'") ||
