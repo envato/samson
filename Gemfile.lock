@@ -434,7 +434,7 @@ GEM
       faraday (>= 0.17.3, < 3)
     securerandom (0.4.1)
     sexp_processor (4.17.6)
-    single_cov (1.5.0)
+    single_cov (2.3.0)
     snaky_hash (2.0.9)
       hashie (>= 0.1.0, < 6)
       version_gem (~> 1.1, >= 1.1.16)
@@ -728,7 +728,7 @@ CHECKSUMS
   sawyer (0.9.3) sha256=0d0f19298408047037638639fe62f4794483fb04320269169bd41af2bdcf5e41
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
   sexp_processor (4.17.6) sha256=3c5d0e9db06377abde06db51dbacb14ce239ed0bd038ae515bc42c81602c6c1f
-  single_cov (1.5.0) sha256=ad34f2268be609c76eed4167b3f795b2dc03481a17406a66303f5884af705850
+  single_cov (2.3.0) sha256=bbeb84f4a27160e4170168a2626f99bb7ba8e8d5ff7311660af3ba6dbcc7c42e
   snaky_hash (2.0.9) sha256=e93e6ec80632f8c8c4a3fe6e25d51eaef253e0e58dc7100f0f8370320feb3128
   soft_deletion (1.14.0) sha256=94678a4030b25e3e45b4543fe4f75d9fe219dba111bfb5bd33549ed3c98fd219
   sprockets (4.4.1) sha256=fbd665edad0916de5c7abefef0fc616866a60c5e48ce2846f39ac3fc5df9e184
