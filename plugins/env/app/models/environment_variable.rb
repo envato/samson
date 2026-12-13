@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-require 'validates_lengths_from_database'
 
 class EnvironmentVariable < ActiveRecord::Base
   FAILED_LOOKUP_MARK = ' X' # SpaceX
@@ -15,8 +14,8 @@ class EnvironmentVariable < ActiveRecord::Base
   validates :name, presence: true
   validates :parent_type, inclusion: PARENT_PRIORITY
 
-  include ValidatesLengthsFromDatabase
-  validates_lengths_from_database only: :value
+  # Matches the column limit, so an overlong value fails validation instead of raising on save.
+  validates :value, length: {maximum: 2048}
 
   allow_inline delegate :name, to: :parent, prefix: true, allow_nil: true
   allow_inline delegate :name, to: :scope, prefix: true, allow_nil: true

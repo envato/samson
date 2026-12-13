@@ -462,8 +462,6 @@ GEM
     unicode-display_width (2.6.0)
     uri (1.1.2)
     useragent (0.16.11)
-    validates_lengths_from_database (0.8.0)
-      activerecord (>= 4)
     version_gem (1.1.17)
     warden (1.2.9)
       rack (>= 2.0.9)
@@ -561,7 +559,6 @@ DEPENDENCIES
   sprockets-rails
   stackprof
   uglifier
-  validates_lengths_from_database
   vault!
   warden
   webmock
@@ -752,7 +749,6 @@ CHECKSUMS
   unicode-display_width (2.6.0) sha256=12279874bba6d5e4d2728cef814b19197dbb10d7a7837a869bab65da943b7f5a
   uri (1.1.2) sha256=89292e98eabbef6248b0a0ed5e7e398e152f83f17560023a6d94a7f492b169fb
   useragent (0.16.11) sha256=700e6413ad4bb954bb63547fa098dddf7b0ebe75b40cc6f93b8d54255b173844
-  validates_lengths_from_database (0.8.0) sha256=a4cfbbd49673da331c4f098ade90893dde531cae7ca37da41b8f79e15bc0538b
   vault (0.12.0)
   version_gem (1.1.17) sha256=70420b9675fbb77a7e7e7eb8ed6580dd4dd25be53b1454c1a79cc18f3c5a8dfd
   warden (1.2.9) sha256=46684f885d35a69dbb883deabf85a222c8e427a957804719e143005df7a1efd0
