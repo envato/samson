@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 Rails.application.console do
-  # IRB and Pry both evaluate input against the top-level object
+  # IRB evaluates input against the top-level object
   TOPLEVEL_BINDING.receiver.extend Samson::ConsoleExtensions
 
   puts "Samson version: #{SAMSON_VERSION.first(7)}" if SAMSON_VERSION

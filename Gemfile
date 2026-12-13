@@ -66,13 +66,6 @@ group :assets do
   gem 'bootstrap3-datetimepicker-rails'
 end
 
-group :debugging do
-  gem 'pry-byebug'
-  gem 'pry-rails'
-  gem 'pry-rescue'
-  gem 'pry-stack_explorer'
-end
-
 group :development, :test do
   gem 'bootsnap'
   gem 'brakeman'

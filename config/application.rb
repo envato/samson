@@ -19,12 +19,6 @@ require 'sprockets/railtie'
 
 abort "Do not run server with PRECOMPILE env var set" if ENV["SERVER_MODE"] && ENV["PRECOMPILE"] # rubocop:disable Rails/Exit
 
-begin
-  require 'pry-rails'
-rescue LoadError
-  # ignore if pry-rails is not included in bundle
-end
-
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
 # Bundler.require(*Rails.groups)
