@@ -39,7 +39,6 @@ end
 [
   ["execute.command_executor.samson", "command_executor.execute", []],
   ["execute.terminal_executor.samson", "terminal_executor.execute", []],
-  ["request.vault.samson", "vault.request", [:method]],
   ["request.faraday.samson", "faraday.request", [:method]],
   ["wait_for_build.samson", "builds.time.wait_time", [:external, :project]]
 ].each do |topic, metric, tagged|

@@ -135,35 +135,6 @@ describe DeployGroup do
     end
   end
 
-  describe "#validate_vault_server_has_same_environment" do
-    let(:server) { create_vault_server }
-
-    before do
-      Samson::Secrets::VaultServer.any_instance.stubs(:validate_cert)
-      deploy_groups(:pod1).update!(vault_server: server)
-      server.reload
-    end
-
-    it "is valid when vault servers have exclusive environments" do
-      assert deploy_groups(:pod2).update(vault_server: server)
-    end
-
-    it "is valid when not changing invalid vault_server_id so nested saves do not blow up" do
-      deploy_groups(:pod100).update_column(:vault_server_id, server.id)
-      deploy_groups(:pod100).save!
-    end
-
-    it "is invalid when vault servers mix production and non-production deploy groups" do
-      refute deploy_groups(:pod100).update(vault_server: server)
-    end
-
-    it "is valid for 2 different environments, as long as they're both production" do
-      other_prod_env = Environment.create!(name: 'Other prod', production: true)
-      deploy_group = DeployGroup.create(name: 'Another group', environment: other_prod_env, vault_server: server)
-      assert deploy_group.valid?
-    end
-  end
-
   describe "#pluck_stage_ids" do
     it "uses 1 cheap query" do
       deploy_group

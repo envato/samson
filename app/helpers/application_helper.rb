@@ -83,7 +83,7 @@ module ApplicationHelper
   # tested via link_to_resource
   def link_parts_for_resource(resource, with_locks: true)
     case resource
-    when DeployGroup, User, Samson::Secrets::VaultServer then [resource.name, resource]
+    when DeployGroup, User then [resource.name, resource]
     when Environment then ["Environment #{resource.name}", resource]
     when Command then ["Command ##{resource.id}", resource]
     when UserProjectRole then ["Role for ##{resource.user.name}", resource.user]
