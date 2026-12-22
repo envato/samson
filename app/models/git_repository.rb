@@ -88,7 +88,7 @@ class GitRepository
   # sets @mirror_current only on success, so a failed update is retried by the next call
   # @return [true, false]
   def update_mirror
-    updated = exclusive { mirrored? ? update! : clone! }
+    updated = exclusive { valid_mirror? ? update! : clone! }
     @mirror_current = true if updated
     updated
   end
@@ -132,6 +132,7 @@ class GitRepository
 
   def clone!
     @instance_cache.clear
+    clean! # clone fails into a leftover folder that #valid_mirror? rejected
     executor.execute "git -c core.askpass=true clone --mirror #{repository_url} #{repo_cache_dir}"
   end
   add_tracer :clone!
@@ -168,6 +169,12 @@ class GitRepository
 
   def mirrored?
     Dir.exist?(repo_cache_dir)
+  end
+
+  # a cut-off clone or cleanup can leave a folder that is not a git repo, and fetch never fixes it
+  # --git-dir stops git from finding a parent repo above the cache
+  def valid_mirror?
+    mirrored? && !!capture_stdout("git", "--git-dir", repo_cache_dir, "rev-parse", "--git-dir")
   end
 
   def instance_cache(key)
