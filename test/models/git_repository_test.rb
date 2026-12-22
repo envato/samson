@@ -62,9 +62,23 @@ describe GitRepository do
     it 'returns false when update fails' do
       create_repo_with_tags
       assert repository.send(:clone!)
-      assert system("rm -rf #{repository.repo_cache_dir}/*")
+      FileUtils.rm_rf(repo_temp_dir)
 
       refute call
+    end
+
+    it 're-clones a cache that is not a valid git repo' do
+      create_repo_with_tags
+      assert repository.send(:clone!)
+      # a clone or cleanup that was cut off left only these behind
+      (Dir.children(repository.repo_cache_dir) - ["hooks", "refs"]).each do |child|
+        FileUtils.rm_rf(File.join(repository.repo_cache_dir, child))
+      end
+      repository.expects(:update!).never
+
+      assert call
+
+      Dir.chdir(repository.repo_cache_dir) { number_of_commits }.must_equal 1
     end
 
     it 'does not cache a failed update so it can recover' do
